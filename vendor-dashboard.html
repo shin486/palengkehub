@@ -1,0 +1,740 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Vendor Dashboard - PalengkeHub</title>
+    <link rel="stylesheet" href="css/style.css">
+    <style>
+        .product-form {
+            background: white;
+            padding: 2rem;
+            border-radius: var(--radius-lg);
+            margin-bottom: 2rem;
+            display: none;
+        }
+        .product-form.active {
+            display: block;
+        }
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1rem;
+            margin-bottom: 1rem;
+        }
+        .form-group {
+            margin-bottom: 1rem;
+        }
+        .form-group label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-weight: 500;
+        }
+        .form-group input, .form-group select {
+            width: 100%;
+            padding: 0.8rem;
+            border: 2px solid var(--gray-200);
+            border-radius: var(--radius-md);
+            font-size: 1rem;
+        }
+        .form-group input:focus {
+            border-color: var(--primary);
+            outline: none;
+        }
+        .product-table {
+            background: white;
+            border-radius: var(--radius-lg);
+            overflow: hidden;
+        }
+        .product-table table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+        .product-table th {
+            background: var(--gray-100);
+            padding: 1rem;
+            text-align: left;
+        }
+        .product-table td {
+            padding: 1rem;
+            border-bottom: 1px solid var(--gray-200);
+        }
+        .btn-edit {
+            background: #ffc107;
+            color: #000;
+            border: none;
+            padding: 0.4rem 1rem;
+            border-radius: var(--radius-sm);
+            cursor: pointer;
+            margin-right: 0.5rem;
+        }
+        .btn-delete {
+            background: #dc3545;
+            color: white;
+            border: none;
+            padding: 0.4rem 1rem;
+            border-radius: var(--radius-sm);
+            cursor: pointer;
+        }
+        .btn-add {
+            background: var(--primary);
+            color: white;
+            border: none;
+            padding: 0.8rem 1.5rem;
+            border-radius: var(--radius-md);
+            cursor: pointer;
+            font-size: 1rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            margin-bottom: 1rem;
+        }
+        .empty-state {
+            text-align: center;
+            padding: 3rem;
+            background: var(--gray-100);
+            border-radius: var(--radius-lg);
+        }
+        .stats-card {
+            background: white;
+            padding: 1.5rem;
+            border-radius: var(--radius-lg);
+            border: 1px solid var(--gray-200);
+        }
+        .preorder-item {
+            background: white;
+            padding: 1rem;
+            border-radius: var(--radius-md);
+            border-left: 4px solid var(--primary);
+            margin-bottom: 1rem;
+        }
+        .review-item {
+            background: white;
+            padding: 1.5rem;
+            border-radius: var(--radius-md);
+            border: 1px solid var(--gray-200);
+            margin-bottom: 1rem;
+        }
+        .rating {
+            color: #ff8c42;
+            font-size: 1.2rem;
+        }
+    </style>
+</head>
+<body>
+    <div class="dashboard">
+        <!-- Sidebar -->
+        <aside class="sidebar">
+            <div class="sidebar-header">
+                <div style="display: flex; align-items: center; gap: 0.5rem; margin-bottom: 2rem;">
+                    <span style="font-size: 2rem;">🏪</span>
+                    <h2 style="color: var(--primary);">Vendor Panel</h2>
+                </div>
+                
+                <div class="user-info">
+                    <div class="user-avatar">
+                        <span>👤</span>
+                    </div>
+                    <div class="user-details">
+                        <h4 id="vendorName">Loading...</h4>
+                        <p id="vendorStall">Stall: Loading...</p>
+                        <p id="vendorSection" style="font-size: 0.8rem; color: var(--primary);"></p>
+                    </div>
+                </div>
+            </div>
+            
+            <ul class="sidebar-nav">
+                <li>
+                    <a href="#" onclick="showSection('dashboard')" class="active" id="nav-dashboard">
+                        <span>📊</span> Dashboard
+                    </a>
+                </li>
+                <li>
+                    <a href="#" onclick="showSection('products')" id="nav-products">
+                        <span>📦</span> My Products
+                    </a>
+                </li>
+                <li>
+                    <a href="#" onclick="showSection('add-product')" id="nav-add-product">
+                        <span>➕</span> Add Product
+                    </a>
+                </li>
+                <li>
+                    <a href="#" onclick="showSection('preorders')" id="nav-preorders">
+                        <span>📋</span> Pre-orders
+                        <span id="preorderBadge" style="background: #ff8c42; color: white; padding: 0.2rem 0.6rem; border-radius: 50px; font-size: 0.75rem; margin-left: auto;">0</span>
+                    </a>
+                </li>
+                <li>
+                    <a href="#" onclick="showSection('reviews')" id="nav-reviews">
+                        <span>⭐</span> Reviews
+                        <span id="reviewBadge" style="background: var(--primary); color: white; padding: 0.2rem 0.6rem; border-radius: 50px; font-size: 0.75rem; margin-left: auto;">0</span>
+                    </a>
+                </li>
+                <li>
+                    <a href="#" onclick="showSection('settings')" id="nav-settings">
+                        <span>⚙️</span> Settings
+                    </a>
+                </li>
+                <li style="margin-top: 2rem;">
+                    <a href="#" onclick="logout()" style="color: var(--gray-500);">
+                        <span>🚪</span> Logout
+                    </a>
+                </li>
+            </ul>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main-content" id="mainContent">
+            <!-- Content will be loaded here -->
+            <div style="text-align: center; padding: 2rem;">Loading dashboard...</div>
+        </main>
+    </div>
+
+    <script>
+        // ===== GLOBAL VARIABLES =====
+        let currentVendor = null;
+        let vendorStall = null;
+
+        // ===== INITIALIZATION =====
+        function init() {
+            // Check if user is logged in
+            currentVendor = JSON.parse(localStorage.getItem('currentUser'));
+            
+            if (!currentVendor) {
+                window.location.href = 'login.html';
+                return;
+            }
+            
+            if (currentVendor.role !== 'vendor') {
+                window.location.href = 'index.html';
+                return;
+            }
+            
+            // Get vendor's stall info
+            const stalls = JSON.parse(localStorage.getItem('stalls')) || [];
+            vendorStall = stalls.find(s => s.vendorEmail === currentVendor.email);
+            
+            // Update header
+            document.getElementById('vendorName').textContent = currentVendor.name || currentVendor.email;
+            document.getElementById('vendorStall').textContent = `Stall: ${vendorStall?.stallNumber || 'Not assigned'}`;
+            document.getElementById('vendorSection').textContent = vendorStall?.section || '';
+            
+            // Load dashboard
+            showSection('dashboard');
+            updateBadges();
+        }
+
+        // ===== UPDATE ALL BADGES =====
+        function updateBadges() {
+            updatePreorderBadge();
+            updateReviewBadge();
+        }
+
+        // ===== NAVIGATION =====
+        function showSection(section) {
+            // Update active nav
+            document.querySelectorAll('.sidebar-nav a').forEach(a => a.classList.remove('active'));
+            document.getElementById(`nav-${section}`).classList.add('active');
+            
+            // Load section
+            switch(section) {
+                case 'dashboard':
+                    loadDashboard();
+                    break;
+                case 'products':
+                    loadProducts();
+                    break;
+                case 'add-product':
+                    loadAddProductForm();
+                    break;
+                case 'preorders':
+                    loadPreorders();
+                    break;
+                case 'reviews':
+                    loadReviews();
+                    break;
+                case 'settings':
+                    loadSettings();
+                    break;
+            }
+        }
+
+        // ===== DASHBOARD =====
+        function loadDashboard() {
+            const products = JSON.parse(localStorage.getItem('products')) || [];
+            const myProducts = products.filter(p => p.stallId === vendorStall?.id);
+            const preorders = JSON.parse(localStorage.getItem('preorders')) || [];
+            const myPreorders = preorders.filter(p => p.stallId === vendorStall?.id);
+            const reviews = JSON.parse(localStorage.getItem('reviews')) || [];
+            const myReviews = reviews.filter(r => r.stallId === vendorStall?.id);
+            
+            // Calculate average rating
+            let avgRating = 0;
+            if (myReviews.length > 0) {
+                const sum = myReviews.reduce((acc, r) => acc + (r.rating || 0), 0);
+                avgRating = (sum / myReviews.length).toFixed(1);
+            }
+            
+            const html = `
+                <div>
+                    <h2 style="margin-bottom: 2rem;">Welcome, ${currentVendor.name || 'Vendor'}! 👋</h2>
+                    
+                    <div class="stats-grid">
+                        <div class="stat-card">
+                            <div class="stat-header">
+                                <span class="stat-title">My Products</span>
+                                <span style="font-size: 1.5rem;">📦</span>
+                            </div>
+                            <div class="stat-value">${myProducts.length}</div>
+                        </div>
+                        
+                        <div class="stat-card">
+                            <div class="stat-header">
+                                <span class="stat-title">Pre-orders</span>
+                                <span style="font-size: 1.5rem;">📋</span>
+                            </div>
+                            <div class="stat-value">${myPreorders.length}</div>
+                        </div>
+                        
+                        <div class="stat-card">
+                            <div class="stat-header">
+                                <span class="stat-title">Reviews</span>
+                                <span style="font-size: 1.5rem;">⭐</span>
+                            </div>
+                            <div class="stat-value">${myReviews.length}</div>
+                            ${myReviews.length > 0 ? `<span style="color: #ff8c42;">Average: ${avgRating}/5</span>` : ''}
+                        </div>
+                    </div>
+                    
+                    <div style="margin-top: 2rem;">
+                        <h3>Quick Actions</h3>
+                        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1rem; margin-top: 1rem;">
+                            <button class="btn btn-primary" onclick="showSection('add-product')" style="padding: 1.5rem;">
+                                ➕ Add New Product
+                            </button>
+                            <button class="btn btn-outline" onclick="showSection('products')" style="padding: 1.5rem;">
+                                📦 Manage Products
+                            </button>
+                        </div>
+                    </div>
+                    
+                    ${myProducts.length > 0 ? `
+                        <div style="margin-top: 2rem;">
+                            <h3>Your Products</h3>
+                            <div class="product-grid" style="margin-top: 1rem;">
+                                ${myProducts.slice(0, 3).map(p => `
+                                    <div class="product-card">
+                                        <h3>${p.name}</h3>
+                                        <div class="product-price">₱${p.price} <span class="unit">/${p.unit}</span></div>
+                                        <p style="color: var(--gray-600);">${p.stock || 'In stock'}</p>
+                                    </div>
+                                `).join('')}
+                                ${myProducts.length > 3 ? `<p style="margin-top: 1rem;"><a href="#" onclick="showSection('products')">View all ${myProducts.length} products →</a></p>` : ''}
+                            </div>
+                        </div>
+                    ` : ''}
+                </div>
+            `;
+            
+            document.getElementById('mainContent').innerHTML = html;
+        }
+
+        // ===== PRODUCTS LIST =====
+        function loadProducts() {
+            const products = JSON.parse(localStorage.getItem('products')) || [];
+            const myProducts = products.filter(p => p.stallId === vendorStall?.id);
+            
+            let html = `
+                <div>
+                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 2rem;">
+                        <h2>📦 My Products</h2>
+                        <button class="btn btn-primary" onclick="showSection('add-product')">
+                            ➕ Add New Product
+                        </button>
+                    </div>
+            `;
+            
+            if (myProducts.length === 0) {
+                html += `
+                    <div class="empty-state">
+                        <span style="font-size: 3rem;">📦</span>
+                        <h3 style="margin: 1rem 0;">No Products Yet</h3>
+                        <p style="color: var(--gray-600); margin-bottom: 1.5rem;">Start adding your products to appear in the market.</p>
+                        <button class="btn btn-primary" onclick="showSection('add-product')">
+                            ➕ Add Your First Product
+                        </button>
+                    </div>
+                `;
+            } else {
+                html += `
+                    <div class="product-table">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Product</th>
+                                    <th>Price</th>
+                                    <th>Unit</th>
+                                    <th>Stock</th>
+                                    <th>Added</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                ${myProducts.map(p => `
+                                    <tr>
+                                        <td><strong>${p.name}</strong></td>
+                                        <td><strong style="color: var(--primary);">₱${p.price}</strong></td>
+                                        <td>${p.unit}</td>
+                                        <td>${p.stock || 'Available'}</td>
+                                        <td>${p.dateAdded || 'Today'}</td>
+                                        <td>
+                                            <button class="btn-edit" onclick="editProduct(${p.id})">✏️ Edit</button>
+                                            <button class="btn-delete" onclick="deleteProduct(${p.id})">🗑️ Delete</button>
+                                        </td>
+                                    </tr>
+                                `).join('')}
+                            </tbody>
+                        </table>
+                    </div>
+                `;
+            }
+            
+            html += '</div>';
+            document.getElementById('mainContent').innerHTML = html;
+        }
+
+        // ===== ADD PRODUCT FORM =====
+        function loadAddProductForm() {
+            const html = `
+                <div>
+                    <h2 style="margin-bottom: 2rem;">➕ Add New Product</h2>
+                    
+                    <div class="product-form active" style="display: block; background: white; padding: 2rem; border-radius: var(--radius-lg);">
+                        <form id="productForm" onsubmit="return saveProduct(event)">
+                            <div class="form-group">
+                                <label>Product Name *</label>
+                                <input type="text" id="productName" placeholder="e.g., Rice, Eggplant" required>
+                            </div>
+                            
+                            <div class="form-row">
+                                <div class="form-group">
+                                    <label>Price (₱) *</label>
+                                    <input type="number" id="productPrice" step="0.01" min="0" placeholder="0.00" required>
+                                </div>
+                                
+                                <div class="form-group">
+                                    <label>Unit *</label>
+                                    <select id="productUnit" required>
+                                        <option value="kg">per kilogram (kg)</option>
+                                        <option value="g">per gram (g)</option>
+                                        <option value="pc">per piece (pc)</option>
+                                        <option value="bundle">per bundle</option>
+                                        <option value="sack">per sack</option>
+                                    </select>
+                                </div>
+                            </div>
+                            
+                            <div class="form-group">
+                                <label>Stock (Optional)</label>
+                                <input type="text" id="productStock" placeholder="e.g., 50 kg, 100 pcs">
+                            </div>
+                            
+                            <div style="display: flex; gap: 1rem; margin-top: 2rem;">
+                                <button type="submit" class="btn btn-primary" style="padding: 1rem 2rem;">
+                                    ✅ Save Product
+                                </button>
+                                <button type="button" class="btn btn-outline" onclick="showSection('products')" style="padding: 1rem 2rem;">
+                                    Cancel
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            `;
+            
+            document.getElementById('mainContent').innerHTML = html;
+        }
+
+        // ===== SAVE PRODUCT =====
+        function saveProduct(event) {
+            event.preventDefault();
+            
+            if (!vendorStall) {
+                alert('❌ Stall information not found');
+                return false;
+            }
+            
+            const product = {
+                id: Date.now(),
+                stallId: vendorStall.id,
+                name: document.getElementById('productName').value,
+                price: document.getElementById('productPrice').value,
+                unit: document.getElementById('productUnit').value,
+                stock: document.getElementById('productStock').value || 'Available',
+                dateAdded: new Date().toLocaleDateString()
+            };
+            
+            // Get existing products
+            const products = JSON.parse(localStorage.getItem('products')) || [];
+            products.push(product);
+            localStorage.setItem('products', JSON.stringify(products));
+            
+            alert('✅ Product added successfully!');
+            showSection('products');
+            
+            return false;
+        }
+
+        // ===== EDIT PRODUCT =====
+        function editProduct(productId) {
+            const products = JSON.parse(localStorage.getItem('products')) || [];
+            const product = products.find(p => p.id === productId);
+            
+            if (!product) return;
+            
+            const newPrice = prompt('Enter new price:', product.price);
+            if (newPrice && !isNaN(newPrice)) {
+                product.price = newPrice;
+                localStorage.setItem('products', JSON.stringify(products));
+                alert('✅ Price updated!');
+                loadProducts();
+            }
+        }
+
+        // ===== DELETE PRODUCT =====
+        function deleteProduct(productId) {
+            if (!confirm('Are you sure you want to delete this product?')) return;
+            
+            const products = JSON.parse(localStorage.getItem('products')) || [];
+            const updatedProducts = products.filter(p => p.id !== productId);
+            localStorage.setItem('products', JSON.stringify(updatedProducts));
+            
+            alert('✅ Product deleted!');
+            loadProducts();
+        }
+
+        // ===== PRE-ORDERS =====
+        function loadPreorders() {
+            const preorders = JSON.parse(localStorage.getItem('preorders')) || [];
+            const myPreorders = preorders.filter(p => p.stallId === vendorStall?.id);
+            
+            let html = `
+                <div>
+                    <h2 style="margin-bottom: 2rem;">📋 Pre-orders</h2>
+            `;
+            
+            if (myPreorders.length === 0) {
+                html += `
+                    <div class="empty-state">
+                        <span style="font-size: 3rem;">📋</span>
+                        <h3 style="margin: 1rem 0;">No Pre-orders Yet</h3>
+                        <p style="color: var(--gray-600);">When customers pre-order, they'll appear here.</p>
+                    </div>
+                `;
+            } else {
+                html += '<div style="display: grid; gap: 1rem;">';
+                myPreorders.forEach(order => {
+                    html += `
+                        <div class="preorder-item">
+                            <div style="display: flex; justify-content: space-between;">
+                                <div>
+                                    <strong>${order.customerName}</strong>
+                                    <p style="color: var(--gray-600);">${order.products}</p>
+                                </div>
+                                <span style="background: #ff8c42; color: white; padding: 0.3rem 1rem; border-radius: 50px;">${order.status}</span>
+                            </div>
+                            <div style="display: flex; justify-content: space-between; margin-top: 0.5rem;">
+                                <span style="color: var(--gray-500);">${order.date}</span>
+                                <div>
+                                    <button class="btn-edit" onclick="updatePreorderStatus(${order.id}, 'confirmed')">✓ Confirm</button>
+                                    <button class="btn-delete" onclick="updatePreorderStatus(${order.id}, 'completed')">✅ Complete</button>
+                                </div>
+                            </div>
+                        </div>
+                    `;
+                });
+                html += '</div>';
+            }
+            
+            html += '</div>';
+            document.getElementById('mainContent').innerHTML = html;
+            updatePreorderBadge();
+        }
+
+        // ===== UPDATE PREORDER STATUS =====
+        function updatePreorderStatus(orderId, status) {
+            const preorders = JSON.parse(localStorage.getItem('preorders')) || [];
+            const order = preorders.find(o => o.id === orderId);
+            if (order) {
+                order.status = status;
+                localStorage.setItem('preorders', JSON.stringify(preorders));
+                loadPreorders();
+                updatePreorderBadge();
+            }
+        }
+
+        // ===== REVIEWS =====
+        function loadReviews() {
+            const reviews = JSON.parse(localStorage.getItem('reviews')) || [];
+            const myReviews = reviews.filter(r => r.stallId === vendorStall?.id);
+            
+            let html = `
+                <div>
+                    <h2 style="margin-bottom: 2rem;">⭐ Customer Reviews</h2>
+            `;
+            
+            if (myReviews.length === 0) {
+                html += `
+                    <div class="empty-state">
+                        <span style="font-size: 3rem;">⭐</span>
+                        <h3 style="margin: 1rem 0;">No Reviews Yet</h3>
+                        <p style="color: var(--gray-600);">When customers leave reviews, they'll appear here.</p>
+                    </div>
+                `;
+            } else {
+                // Calculate average rating
+                const sum = myReviews.reduce((acc, r) => acc + (r.rating || 0), 0);
+                const avgRating = (sum / myReviews.length).toFixed(1);
+                
+                html += `
+                    <div style="background: white; border-radius: var(--radius-lg); padding: 2rem; margin-bottom: 2rem;">
+                        <div style="text-align: center;">
+                            <span style="font-size: 3rem;">⭐ ${avgRating}</span>
+                            <p style="color: var(--gray-600);">Based on ${myReviews.length} review${myReviews.length > 1 ? 's' : ''}</p>
+                        </div>
+                    </div>
+                    
+                    <div style="display: grid; gap: 1rem;">
+                        ${myReviews.map(review => `
+                            <div class="review-item">
+                                <div style="display: flex; justify-content: space-between;">
+                                    <strong>${review.customerName}</strong>
+                                    <span class="rating">${'⭐'.repeat(review.rating)}</span>
+                                </div>
+                                <p style="margin: 0.5rem 0; color: var(--gray-700);">${review.comment}</p>
+                                <div style="display: flex; justify-content: space-between; font-size: 0.8rem; color: var(--gray-500);">
+                                    <span>${review.date}</span>
+                                    ${review.response ? '' : '<button onclick="respondToReview(' + review.id + ')" style="color: var(--primary); background: none; border: none; cursor: pointer;">✏️ Respond</button>'}
+                                </div>
+                                ${review.response ? `
+                                    <div style="margin-top: 1rem; padding-left: 1rem; border-left: 3px solid var(--primary);">
+                                        <strong>Your response:</strong>
+                                        <p style="color: var(--gray-600);">${review.response}</p>
+                                    </div>
+                                ` : ''}
+                            </div>
+                        `).join('')}
+                    </div>
+                `;
+            }
+            
+            html += '</div>';
+            document.getElementById('mainContent').innerHTML = html;
+            updateReviewBadge();
+        }
+
+        // ===== RESPOND TO REVIEW =====
+        function respondToReview(reviewId) {
+            const response = prompt('Enter your response to this review:');
+            if (response) {
+                const reviews = JSON.parse(localStorage.getItem('reviews')) || [];
+                const review = reviews.find(r => r.id === reviewId);
+                if (review) {
+                    review.response = response;
+                    review.responseDate = new Date().toLocaleDateString();
+                    localStorage.setItem('reviews', JSON.stringify(reviews));
+                    loadReviews();
+                }
+            }
+        }
+
+        // ===== SETTINGS =====
+        function loadSettings() {
+            const html = `
+                <div>
+                    <h2 style="margin-bottom: 2rem;">⚙️ Account Settings</h2>
+                    
+                    <div style="background: white; border-radius: var(--radius-lg); padding: 2rem;">
+                        <h3 style="margin-bottom: 1rem;">Stall Information</h3>
+                        
+                        <div style="display: grid; gap: 1rem; max-width: 500px;">
+                            <div>
+                                <label style="font-weight: 600;">Stall Number</label>
+                                <p style="padding: 0.5rem; background: var(--gray-100); border-radius: var(--radius-sm);">${vendorStall?.stallNumber || 'Not assigned'}</p>
+                            </div>
+                            
+                            <div>
+                                <label style="font-weight: 600;">Business Name</label>
+                                <p style="padding: 0.5rem; background: var(--gray-100); border-radius: var(--radius-sm);">${vendorStall?.businessName || 'Not set'}</p>
+                            </div>
+                            
+                            <div>
+                                <label style="font-weight: 600;">Section</label>
+                                <p style="padding: 0.5rem; background: var(--gray-100); border-radius: var(--radius-sm);">${vendorStall?.section || 'Not set'}</p>
+                            </div>
+                            
+                            <div>
+                                <label style="font-weight: 600;">Email</label>
+                                <p style="padding: 0.5rem; background: var(--gray-100); border-radius: var(--radius-sm);">${currentVendor.email}</p>
+                            </div>
+                            
+                            <div>
+                                <label style="font-weight: 600;">Account Type</label>
+                                <p style="padding: 0.5rem; background: var(--gray-100); border-radius: var(--radius-sm);">Vendor</p>
+                            </div>
+                        </div>
+                        
+                        <hr style="margin: 2rem 0; border: none; border-top: 1px solid var(--gray-200);">
+                        
+                        <h3 style="margin-bottom: 1rem;">Statistics</h3>
+                        <div style="display: grid; gap: 1rem; max-width: 500px;">
+                            <div>
+                                <label style="font-weight: 600;">Products Listed</label>
+                                <p style="padding: 0.5rem; background: var(--gray-100); border-radius: var(--radius-sm);">${(JSON.parse(localStorage.getItem('products')) || []).filter(p => p.stallId === vendorStall?.id).length}</p>
+                            </div>
+                            <div>
+                                <label style="font-weight: 600;">Reviews Received</label>
+                                <p style="padding: 0.5rem; background: var(--gray-100); border-radius: var(--radius-sm);">${(JSON.parse(localStorage.getItem('reviews')) || []).filter(r => r.stallId === vendorStall?.id).length}</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `;
+            
+            document.getElementById('mainContent').innerHTML = html;
+        }
+
+        // ===== UPDATE PREORDER BADGE =====
+        function updatePreorderBadge() {
+            const preorders = JSON.parse(localStorage.getItem('preorders')) || [];
+            const myPreorders = preorders.filter(p => p.stallId === vendorStall?.id && p.status === 'pending');
+            const badge = document.getElementById('preorderBadge');
+            if (badge) {
+                badge.textContent = myPreorders.length;
+                badge.style.display = myPreorders.length > 0 ? 'inline-block' : 'none';
+            }
+        }
+
+        // ===== UPDATE REVIEW BADGE =====
+        function updateReviewBadge() {
+            const reviews = JSON.parse(localStorage.getItem('reviews')) || [];
+            const myReviews = reviews.filter(r => r.stallId === vendorStall?.id && !r.response);
+            const badge = document.getElementById('reviewBadge');
+            if (badge) {
+                badge.textContent = myReviews.length;
+                badge.style.display = myReviews.length > 0 ? 'inline-block' : 'none';
+            }
+        }
+
+        // ===== LOGOUT =====
+        function logout() {
+            localStorage.removeItem('currentUser');
+            window.location.href = 'index.html';
+        }
+
+        // Initialize
+        init();
+    </script>
+</body>
+</html>

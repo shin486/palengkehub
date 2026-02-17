@@ -1,0 +1,442 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PalengkeHub - Lipa City Public Market</title>
+    <link rel="stylesheet" href="css/style.css">
+    <style>
+        .empty-state {
+            text-align: center;
+            padding: 4rem 2rem;
+            background: white;
+            border-radius: var(--radius-lg);
+            border: 2px dashed var(--gray-300);
+            margin: 2rem 0;
+        }
+        .empty-state-icon {
+            font-size: 4rem;
+            margin-bottom: 1rem;
+            opacity: 0.5;
+        }
+        .empty-state h3 {
+            color: var(--gray-700);
+            margin-bottom: 0.5rem;
+        }
+        .empty-state p {
+            color: var(--gray-500);
+            margin-bottom: 1.5rem;
+        }
+        .section-card.empty {
+            opacity: 0.6;
+            border: 2px dashed var(--gray-300);
+            background: var(--gray-100);
+        }
+        .section-card.empty:hover {
+            transform: none;
+            border-color: var(--gray-400);
+        }
+    </style>
+</head>
+<body>
+    <!-- Navigation -->
+    <nav>
+        <div class="logo">
+            <h1>🛒 PalengkeHub</h1>
+        </div>
+        <div class="nav-links">
+            <a href="index.html">Home</a>
+            <a href="directory.html">📍 Stall Directory</a>  <!-- Add this line -->
+            <a href="#about">About</a>
+            <a href="login.html" class="btn-outline">Vendor/Admin Sign In</a>
+            <a href="register.html" class="btn-primary">Register Stall</a>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <section class="hero">
+        <div class="hero-content">
+            <h2>Fresh from <span>Lipa</span> Public Market</h2>
+            <p>Compare prices, find stalls, and connect with vendors — all in one place.</p>
+        </div>
+    </section>
+
+    <!-- Search Bar -->
+    <div class="search-section">
+        <div class="search-box">
+            <input type="text" id="searchInput" placeholder="Search for rice, meat, vegetables, or stall number...">
+            <button onclick="searchProducts()">
+                <span>🔍</span> Search
+            </button>
+        </div>
+    </div>
+
+    <main class="container">
+        <!-- Market Sections -->
+        <div class="section-header">
+            <h2>Browse by Section</h2>
+            <span class="view-all" id="stallCount">0 active stalls</span>
+        </div>
+        
+        <div class="section-grid" id="sectionGrid">
+            <!-- Sections will be populated by JavaScript -->
+        </div>
+
+        <!-- Today's Prices -->
+        <div class="section-header">
+            <h2>Today's Best Prices</h2>
+            <span class="view-all" id="productCount">0 products listed</span>
+        </div>
+
+        <div class="product-grid" id="productGrid">
+            <!-- Products will be populated by JavaScript -->
+        </div>
+
+        <!-- How It Works Section (Static - always show) -->
+        <div class="features-grid">
+            <div class="feature-card">
+                <div class="feature-icon">📍</div>
+                <h3>Find Stalls Easily</h3>
+                <p>Digital directory of all market sections and stalls</p>
+            </div>
+            <div class="feature-card">
+                <div class="feature-icon">💰</div>
+                <h3>Compare Prices</h3>
+                <p>See prices across different vendors at a glance</p>
+            </div>
+            <div class="feature-card">
+                <div class="feature-icon">⭐</div>
+                <h3>Vendor Ratings</h3>
+                <p>Real feedback from fellow consumers</p>
+            </div>
+            <div class="feature-card">
+                <div class="feature-icon">📱</div>
+                <h3>Pre-order</h3>
+                <p>Reserve items before your market visit</p>
+            </div>
+        </div>
+
+        <!-- Call to Action for Vendors -->
+        <div style="background: linear-gradient(135deg, var(--primary) 0%, var(--primary-light) 100%); border-radius: var(--radius-lg); padding: 3rem; text-align: center; color: white; margin: 3rem 0;">
+            <h2 style="color: white; font-size: 2rem; margin-bottom: 1rem;">Are you a vendor?</h2>
+            <p style="font-size: 1.2rem; margin-bottom: 2rem; opacity: 0.9;">List your products and reach more customers today!</p>
+            <a href="register.html" class="btn" style="background: white; color: var(--primary); padding: 1rem 3rem; font-size: 1.2rem; text-decoration: none; border-radius: 50px; font-weight: 600;">
+                Register Your Stall Now →
+            </a>
+        </div>
+    </main>
+
+    <!-- Footer -->
+    <footer>
+        <div class="footer-content">
+            <div class="footer-section">
+                <h3>🛒 PalengkeHub</h3>
+                <p>Making Lipa City Public Market more accessible, transparent, and convenient for everyone.</p>
+            </div>
+            <div class="footer-section">
+                <h3>Quick Links</h3>
+                <a href="#">About Us</a><br>
+                <a href="#">Contact</a><br>
+                <a href="#">FAQs</a><br>
+                <a href="#">Privacy Policy</a>
+            </div>
+            <div class="footer-section">
+                <h3>Contact</h3>
+                <p>Lipa City Public Market</p>
+                <p>Mataas na Lupa, Lipa City</p>
+                <p>Batangas, Philippines</p>
+                <p>📞 (043) 123-4567</p>
+            </div>
+        </div>
+        <div class="footer-bottom">
+            <p>© 2024 PalengkeHub. All rights reserved. A project for Lipa City Public Market.</p>
+        </div>
+    </footer>
+
+    <script>
+        // ===== LOAD REAL DATA FROM LOCALSTORAGE =====
+        function loadMarketData() {
+            // Get data from localStorage
+            const stalls = JSON.parse(localStorage.getItem('stalls')) || [];
+            const products = JSON.parse(localStorage.getItem('products')) || [];
+            
+            // Update counts
+            document.getElementById('stallCount').textContent = `${stalls.length} active stall${stalls.length !== 1 ? 's' : ''}`;
+            document.getElementById('productCount').textContent = `${products.length} product${products.length !== 1 ? 's' : ''} listed`;
+            
+            // Load sections
+            loadSections(stalls);
+            
+            // Load products
+            loadProducts(products, stalls);
+        }
+
+        // ===== LOAD SECTIONS =====
+        function loadSections(stalls) {
+            const sectionGrid = document.getElementById('sectionGrid');
+            
+            // Define all possible sections
+            const allSections = [
+                { name: 'Vegetables', icon: '🥬' },
+                { name: 'Meat', icon: '🥩' },
+                { name: 'Rice & Grains', icon: '🍚' },
+                { name: 'Seafood', icon: '🐟' },
+                { name: 'Fruits', icon: '🍎' },
+                { name: 'Dry Goods', icon: '🧂' }
+            ];
+            
+            // Count stalls per section
+            const sectionCounts = {};
+            stalls.forEach(stall => {
+                const section = stall.section;
+                sectionCounts[section] = (sectionCounts[section] || 0) + 1;
+            });
+            
+            // Generate section cards
+            let html = '';
+            allSections.forEach(section => {
+                const count = sectionCounts[section.name] || 0;
+                
+                if (count === 0) {
+                    // Empty section - show grayed out
+                    html += `
+                        <div class="section-card empty" onclick="alert('No stalls in ${section.name} section yet. Be the first vendor to register!')">
+                            <span class="section-icon">${section.icon}</span>
+                            <span class="section-title">${section.name}</span>
+                            <span class="section-count" style="color: var(--gray-400);">No stalls yet</span>
+                        </div>
+                    `;
+                } else {
+                    // Section has stalls - make it clickable
+                    html += `
+                        <div class="section-card" onclick="filterBySection('${section.name}')">
+                            <span class="section-icon">${section.icon}</span>
+                            <span class="section-title">${section.name}</span>
+                            <span class="section-count" style="color: var(--primary);">${count} stall${count !== 1 ? 's' : ''}</span>
+                        </div>
+                    `;
+                }
+            });
+            
+            sectionGrid.innerHTML = html;
+        }
+
+        // ===== LOAD PRODUCTS =====
+        function loadProducts(products, stalls) {
+            const productGrid = document.getElementById('productGrid');
+            
+            if (products.length === 0) {
+                // Show empty state
+                productGrid.innerHTML = `
+                    <div class="empty-state" style="grid-column: 1 / -1;">
+                        <div class="empty-state-icon">🛒</div>
+                        <h3>No Products Listed Yet</h3>
+                        <p>Vendors haven't added any products yet. Check back soon!</p>
+                        <p style="font-size: 0.9rem; color: var(--gray-400);">Are you a vendor? <a href="register.html" style="color: var(--primary);">Register your stall</a> to start listing products.</p>
+                    </div>
+                `;
+                return;
+            }
+            
+            // Show actual products
+            let html = '';
+            products.forEach(product => {
+                const stall = stalls.find(s => s.id === product.stallId) || {};
+                
+                html += `
+                    <div class="product-card">
+                        ${product.badge ? `<span class="product-badge">${product.badge}</span>` : ''}
+                        <div class="product-category">${stall.section || 'Unknown'}</div>
+                        <h3>${product.name}</h3>
+                        <div class="product-price">
+                            ₱${product.price} <span class="unit">/${product.unit}</span>
+                        </div>
+                        <div class="product-meta">
+                            <div class="meta-item">
+                                <span>📍</span> ${stall.stallNumber || 'Unknown'}
+                            </div>
+                            <div class="meta-item">
+                                <span>👤</span> ${stall.businessName || 'Unknown Vendor'}
+                            </div>
+                            <div class="meta-item">
+                                <span>⭐</span> ${product.rating || 'New'} 
+                            </div>
+                        </div>
+                        <button class="btn btn-primary" onclick="alert('View stall details - Coming soon!')">
+                            <span>🔍</span> View Stall
+                        </button>
+                    </div>
+                `;
+            });
+            
+            productGrid.innerHTML = html;
+        }
+
+        // ===== FILTER BY SECTION =====
+        function filterBySection(section) {
+            const products = JSON.parse(localStorage.getItem('products')) || [];
+            const stalls = JSON.parse(localStorage.getItem('stalls')) || [];
+            const productGrid = document.getElementById('productGrid');
+            
+            // Filter products by section
+            const filteredProducts = products.filter(product => {
+                const stall = stalls.find(s => s.id === product.stallId);
+                return stall && stall.section === section;
+            });
+            
+            if (filteredProducts.length === 0) {
+                productGrid.innerHTML = `
+                    <div class="empty-state" style="grid-column: 1 / -1;">
+                        <div class="empty-state-icon">🥬</div>
+                        <h3>No Products in ${section}</h3>
+                        <p>Vendors in this section haven't added any products yet.</p>
+                        <button class="btn btn-outline" onclick="loadMarketData()" style="margin-top: 1rem;">
+                            View All Products
+                        </button>
+                    </div>
+                `;
+            } else {
+                // Show filtered products
+                let html = '';
+                filteredProducts.forEach(product => {
+                    const stall = stalls.find(s => s.id === product.stallId) || {};
+                    
+                    html += `
+                        <div class="product-card">
+                            <div class="product-category">${stall.section}</div>
+                            <h3>${product.name}</h3>
+                            <div class="product-price">
+                                ₱${product.price} <span class="unit">/${product.unit}</span>
+                            </div>
+                            <div class="product-meta">
+                                <div class="meta-item"><span>📍</span> ${stall.stallNumber}</div>
+                                <div class="meta-item"><span>👤</span> ${stall.businessName}</div>
+                            </div>
+                            <button class="btn btn-primary" onclick="alert('View stall details')">
+                                <span>🔍</span> View Stall
+                            </button>
+                        </div>
+                    `;
+                });
+                
+                // Add "View All" button
+                html += `
+                    <div style="grid-column: 1 / -1; text-align: center; margin-top: 1rem;">
+                        <button class="btn btn-outline" onclick="loadMarketData()">
+                            ← View All Sections
+                        </button>
+                    </div>
+                `;
+                
+                productGrid.innerHTML = html;
+            }
+            
+            // Update active section styling
+            updateActiveSection(section);
+        }
+
+        // ===== UPDATE ACTIVE SECTION =====
+        function updateActiveSection(activeSection) {
+            const sectionCards = document.querySelectorAll('.section-card');
+            
+            sectionCards.forEach(card => {
+                const title = card.querySelector('.section-title')?.textContent;
+                if (title === activeSection) {
+                    card.style.background = 'var(--primary)';
+                    card.style.color = 'white';
+                    card.querySelector('.section-title').style.color = 'white';
+                    card.querySelector('.section-count').style.color = 'white';
+                } else {
+                    card.style.background = card.classList.contains('empty') ? 'var(--gray-100)' : 'white';
+                    card.style.color = 'var(--gray-800)';
+                    if (card.querySelector('.section-title')) {
+                        card.querySelector('.section-title').style.color = 'var(--gray-800)';
+                    }
+                }
+            });
+        }
+
+        // ===== SEARCH PRODUCTS =====
+        function searchProducts() {
+            const query = document.getElementById('searchInput').value.toLowerCase().trim();
+            
+            if (query.length < 2) {
+                loadMarketData();
+                return;
+            }
+            
+            const products = JSON.parse(localStorage.getItem('products')) || [];
+            const stalls = JSON.parse(localStorage.getItem('stalls')) || [];
+            
+            const results = products.filter(product => {
+                const stall = stalls.find(s => s.id === product.stallId) || {};
+                return product.name.toLowerCase().includes(query) ||
+                       stall.businessName?.toLowerCase().includes(query) ||
+                       stall.stallNumber?.toLowerCase().includes(query);
+            });
+            
+            if (results.length === 0) {
+                document.getElementById('productGrid').innerHTML = `
+                    <div class="empty-state" style="grid-column: 1 / -1;">
+                        <div class="empty-state-icon">🔍</div>
+                        <h3>No results found for "${query}"</h3>
+                        <p>Try searching for something else</p>
+                        <button class="btn btn-outline" onclick="loadMarketData(); document.getElementById('searchInput').value = ''">
+                            Clear Search
+                        </button>
+                    </div>
+                `;
+            } else {
+                // Show search results
+                let html = '';
+                results.forEach(product => {
+                    const stall = stalls.find(s => s.id === product.stallId) || {};
+                    
+                    html += `
+                        <div class="product-card">
+                            <div class="product-category">${stall.section || 'Unknown'}</div>
+                            <h3>${product.name}</h3>
+                            <div class="product-price">
+                                ₱${product.price} <span class="unit">/${product.unit}</span>
+                            </div>
+                            <div class="product-meta">
+                                <div class="meta-item"><span>📍</span> ${stall.stallNumber || 'Unknown'}</div>
+                                <div class="meta-item"><span>👤</span> ${stall.businessName || 'Unknown'}</div>
+                            </div>
+                            <button class="btn btn-primary" onclick="alert('View stall details')">
+                                <span>🔍</span> View Stall
+                            </button>
+                        </div>
+                    `;
+                });
+                
+                // Add result count
+                html = `
+                    <div style="grid-column: 1 / -1; text-align: center; margin-bottom: 1rem;">
+                        Found ${results.length} result${results.length !== 1 ? 's' : ''}
+                    </div>
+                ` + html;
+                
+                document.getElementById('productGrid').innerHTML = html;
+            }
+        }
+
+        // ===== ADD SAMPLE DATA FOR TESTING (REMOVE THIS LATER) =====
+        function addSampleData() {
+            // This is just for testing - remove in production!
+            const stalls = JSON.parse(localStorage.getItem('stalls')) || [];
+            const products = JSON.parse(localStorage.getItem('products')) || [];
+            
+            if (stalls.length === 0 && products.length === 0) {
+                console.log('No data yet - waiting for vendor registrations');
+            }
+        }
+
+        // ===== INITIALIZE =====
+        document.addEventListener('DOMContentLoaded', () => {
+            loadMarketData();
+            addSampleData(); // Remove this line when going live
+        });
+    </script>
+</body>
+</html>

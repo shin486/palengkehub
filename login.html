@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sign In - PalengkeHub</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body class="auth-page">
+    <div class="auth-container">
+        <div class="auth-card">
+            <!-- Header -->
+            <div class="auth-header">
+                <div style="font-size: 3rem; margin-bottom: 1rem;">🔐</div>
+                <h2>Sign In</h2>
+                <p style="color: var(--gray-600);">For vendors and market administrators</p>
+            </div>
+
+            <!-- Login Form -->
+            <form id="loginForm" onsubmit="return loginUser(event)">
+                <div class="form-group">
+                    <label>Email Address</label>
+                    <input type="email" id="email" placeholder="Enter your email" required>
+                </div>
+
+                <div class="form-group">
+                    <label>Password</label>
+                    <input type="password" id="password" placeholder="Enter your password" required>
+                </div>
+
+                <button type="submit" class="btn btn-primary" style="width: 100%; padding: 1rem;">
+                    🔐 Sign In
+                </button>
+            </form>
+
+            <!-- Demo Accounts -->
+            <div style="margin-top: 2rem; padding: 1rem; background: var(--gray-100); border-radius: var(--radius-md);">
+                <p style="font-weight: 600; margin-bottom: 0.5rem;">📋 Demo Accounts:</p>
+                <div style="display: grid; gap: 0.5rem; font-size: 0.9rem;">
+                    <div style="display: flex; justify-content: space-between; padding: 0.3rem; background: white; border-radius: var(--radius-sm);">
+                        <span>👑 Admin:</span>
+                        <span><strong>admin@palengkehub.com</strong> / admin123</span>
+                    </div>
+                    <div style="display: flex; justify-content: space-between; padding: 0.3rem; background: white; border-radius: var(--radius-sm);">
+                        <span>🏪 Vendor:</span>
+                        <span><strong>vendor@demo.com</strong> / demo123</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="auth-footer">
+                <p>New vendor? <a href="register.html">Register your stall</a></p>
+                <p><a href="index.html" style="color: var(--gray-500);">← Back to Home</a></p>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function loginUser(event) {
+            event.preventDefault();
+            
+            const email = document.getElementById('email').value;
+            const password = document.getElementById('password').value;
+            
+            console.log('🔐 Login attempt:', email);
+            
+            // Get users from localStorage
+            const users = JSON.parse(localStorage.getItem('users')) || [];
+            console.log('Users in database:', users);
+            
+            // Find user with matching email and password
+            const user = users.find(u => u.email === email && u.password === password);
+            
+            if (user) {
+                console.log('✅ Login successful!');
+                console.log('User role:', user.role);
+                
+                // Save current user to session
+                localStorage.setItem('currentUser', JSON.stringify(user));
+                
+                // ✅ FIXED: Redirect based on role
+                if (user.role === 'admin') {
+                    console.log('👉 Redirecting to admin dashboard...');
+                    window.location.href = 'admin-dashboard.html';
+                } else if (user.role === 'vendor') {
+                    console.log('👉 Redirecting to vendor dashboard...');
+                    window.location.href = 'vendor-dashboard.html';
+                } else {
+                    console.log('👉 Redirecting to home...');
+                    window.location.href = 'index.html';
+                }
+            } else {
+                // Check if email exists (wrong password)
+                const emailExists = users.some(u => u.email === email);
+                
+                if (emailExists) {
+                    alert('❌ Wrong password. Please try again.');
+                } else {
+                    // Check if they're pending approval
+                    const pending = JSON.parse(localStorage.getItem('pending_vendors')) || [];
+                    const isPending = pending.some(p => p.email === email);
+                    
+                    if (isPending) {
+                        alert('⏳ Your account is pending admin approval. Please wait for confirmation.');
+                    } else {
+                        alert('❌ No account found. Please register first or use demo accounts.');
+                    }
+                }
+            }
+            
+            return false;
+        }
+
+        // Initialize demo accounts if none exist
+        function initializeDemoAccounts() {
+            const users = JSON.parse(localStorage.getItem('users')) || [];
+            
+            // Add demo admin if not exists
+            if (!users.some(u => u.email === 'admin@palengkehub.com')) {
+                users.push({
+                    id: 1,
+                    email: 'admin@palengkehub.com',
+                    password: 'admin123',
+                    role: 'admin',
+                    name: 'Admin User'
+                });
+                console.log('✅ Demo admin created');
+            }
+            
+            // Add demo vendor if not exists
+            if (!users.some(u => u.email === 'vendor@demo.com')) {
+                users.push({
+                    id: 2,
+                    email: 'vendor@demo.com',
+                    password: 'demo123',
+                    role: 'vendor',
+                    name: 'Demo Vendor',
+                    stallId: 'A-12'
+                });
+                console.log('✅ Demo vendor created');
+            }
+            
+            localStorage.setItem('users', JSON.stringify(users));
+        }
+
+        // Initialize on page load
+        initializeDemoAccounts();
+    </script>
+</body>
+</html>

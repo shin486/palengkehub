@@ -1,0 +1,576 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Stall Directory - PalengkeHub</title>
+    <link rel="stylesheet" href="css/style.css">
+    <style>
+        .directory-container {
+            display: grid;
+            grid-template-columns: 300px 1fr;
+            gap: 2rem;
+            margin-top: 2rem;
+        }
+        
+        .map-container {
+            background: white;
+            border-radius: var(--radius-lg);
+            padding: 1rem;
+            box-shadow: var(--shadow-md);
+        }
+        
+        .market-map {
+            position: relative;
+            background: #f8f9fa;
+            border-radius: var(--radius-md);
+            overflow: hidden;
+            border: 2px solid var(--gray-200);
+        }
+        
+        .map-section {
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        
+        .map-section:hover {
+            filter: brightness(0.95);
+        }
+        
+        .section-label {
+            position: absolute;
+            background: rgba(255,255,255,0.9);
+            padding: 0.3rem 0.8rem;
+            border-radius: 50px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            box-shadow: var(--shadow-sm);
+            pointer-events: none;
+        }
+        
+        .stall-marker {
+            position: absolute;
+            width: 30px;
+            height: 30px;
+            background: var(--primary);
+            color: white;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.7rem;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.2s;
+            border: 2px solid white;
+            box-shadow: var(--shadow-md);
+            z-index: 10;
+        }
+        
+        .stall-marker:hover {
+            transform: scale(1.2);
+            background: var(--secondary);
+            z-index: 100;
+        }
+        
+        .stall-marker.vacant {
+            background: var(--gray-400);
+        }
+        
+        .stall-marker.vegetables { background: #28a745; }
+        .stall-marker.meat { background: #dc3545; }
+        .stall-marker.rice { background: #ffc107; color: #000; }
+        .stall-marker.seafood { background: #17a2b8; }
+        .stall-marker.fruits { background: #fd7e14; }
+        .stall-marker.dry-goods { background: #6c757d; }
+        
+        .stall-list {
+            background: white;
+            border-radius: var(--radius-lg);
+            padding: 1.5rem;
+            box-shadow: var(--shadow-md);
+            max-height: 600px;
+            overflow-y: auto;
+        }
+        
+        .stall-item {
+            padding: 1rem;
+            border-bottom: 1px solid var(--gray-200);
+            cursor: pointer;
+            transition: background 0.2s;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .stall-item:hover {
+            background: var(--primary-soft);
+        }
+        
+        .stall-item.active {
+            background: var(--primary-soft);
+            border-left: 4px solid var(--primary);
+        }
+        
+        .stall-badge {
+            padding: 0.3rem 0.8rem;
+            border-radius: 50px;
+            font-size: 0.8rem;
+            font-weight: 600;
+        }
+        
+        .badge-active { background: #28a745; color: white; }
+        .badge-vacant { background: #6c757d; color: white; }
+        
+        .section-filter {
+            display: flex;
+            gap: 0.5rem;
+            flex-wrap: wrap;
+            margin-bottom: 1.5rem;
+        }
+        
+        .filter-btn {
+            padding: 0.5rem 1rem;
+            border: 1px solid var(--gray-200);
+            border-radius: 50px;
+            background: white;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        
+        .filter-btn:hover,
+        .filter-btn.active {
+            background: var(--primary);
+            color: white;
+            border-color: var(--primary);
+        }
+        
+        .stall-details {
+            background: white;
+            border-radius: var(--radius-lg);
+            padding: 1.5rem;
+            margin-top: 2rem;
+            border: 2px solid var(--primary);
+            display: none;
+        }
+        
+        .stall-details.active {
+            display: block;
+        }
+        
+        .direction-btn {
+            background: var(--primary);
+            color: white;
+            border: none;
+            padding: 0.8rem 1.5rem;
+            border-radius: var(--radius-md);
+            cursor: pointer;
+            font-size: 1rem;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+        
+        .map-legend {
+            display: flex;
+            gap: 1rem;
+            flex-wrap: wrap;
+            margin-top: 1rem;
+            padding: 1rem;
+            background: var(--gray-100);
+            border-radius: var(--radius-md);
+        }
+        
+        .legend-item {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            font-size: 0.9rem;
+        }
+        
+        .legend-color {
+            width: 20px;
+            height: 20px;
+            border-radius: 4px;
+        }
+        
+        @media (max-width: 768px) {
+            .directory-container {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Navigation -->
+    <nav>
+        <div class="logo">
+            <h1>🛒 PalengkeHub</h1>
+        </div>
+        <div class="nav-links">
+            <a href="index.html">Home</a>
+            <a href="directory.html" class="active">📍 Stall Directory</a>
+            <a href="index.html#prices">Prices</a>
+            <a href="login.html" class="btn-outline">Vendor/Admin Sign In</a>
+        </div>
+    </nav>
+
+    <main class="container">
+        <!-- Header -->
+        <div class="hero" style="padding: 2rem; text-align: left;">
+            <h2>📍 Stall Directory</h2>
+            <p>Find any stall in Lipa City Public Market easily with our interactive map.</p>
+        </div>
+
+        <!-- Search -->
+        <div class="search-section" style="margin-top: -1rem;">
+            <div class="search-box">
+                <input type="text" id="searchStall" placeholder="Search stall number, vendor name, or section...">
+                <button onclick="searchStalls()">
+                    <span>🔍</span> Search
+                </button>
+            </div>
+        </div>
+
+        <!-- Filter Buttons -->
+        <div class="section-filter" id="filterButtons">
+            <button class="filter-btn active" onclick="filterStalls('all')">All Sections</button>
+            <button class="filter-btn" onclick="filterStalls('Vegetables')">🥬 Vegetables</button>
+            <button class="filter-btn" onclick="filterStalls('Meat')">🥩 Meat</button>
+            <button class="filter-btn" onclick="filterStalls('Rice & Grains')">🍚 Rice</button>
+            <button class="filter-btn" onclick="filterStalls('Seafood')">🐟 Seafood</button>
+            <button class="filter-btn" onclick="filterStalls('Fruits')">🍎 Fruits</button>
+            <button class="filter-btn" onclick="filterStalls('Dry Goods')">🧂 Dry Goods</button>
+        </div>
+
+        <!-- Directory Container -->
+        <div class="directory-container">
+            <!-- Map View -->
+            <div class="map-container">
+                <h3 style="margin-bottom: 1rem;">📍 Market Map</h3>
+                <div class="market-map" id="marketMap" style="height: 500px; position: relative;">
+                    <!-- Map will be drawn here by JavaScript -->
+                </div>
+                
+                <!-- Legend -->
+                <div class="map-legend">
+                    <div class="legend-item"><span class="legend-color" style="background: #28a745;"></span> Vegetables</div>
+                    <div class="legend-item"><span class="legend-color" style="background: #dc3545;"></span> Meat</div>
+                    <div class="legend-item"><span class="legend-color" style="background: #ffc107;"></span> Rice</div>
+                    <div class="legend-item"><span class="legend-color" style="background: #17a2b8;"></span> Seafood</div>
+                    <div class="legend-item"><span class="legend-color" style="background: #fd7e14;"></span> Fruits</div>
+                    <div class="legend-item"><span class="legend-color" style="background: #6c757d;"></span> Dry Goods</div>
+                    <div class="legend-item"><span class="legend-color" style="background: var(--primary);"></span> Active Stall</div>
+                    <div class="legend-item"><span class="legend-color" style="background: var(--gray-400);"></span> Vacant</div>
+                </div>
+            </div>
+
+            <!-- Stall List -->
+            <div>
+                <div class="stall-list" id="stallList">
+                    <h3 style="margin-bottom: 1rem;">Stalls</h3>
+                    <div id="stallsContainer">
+                        <!-- Stalls will be loaded here -->
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Stall Details -->
+        <div class="stall-details" id="stallDetails">
+            <!-- Details will appear here -->
+        </div>
+    </main>
+
+    <script>
+        // ===== DATA =====
+        let stalls = [];
+        let currentFilter = 'all';
+        let selectedStall = null;
+
+        // ===== INITIALIZE =====
+        function initDirectory() {
+            stalls = JSON.parse(localStorage.getItem('stalls')) || [];
+            
+            // Add sample map coordinates if not present
+            stalls = stalls.map((stall, index) => {
+                if (!stall.mapPosition) {
+                    // Generate random positions within sections
+                    const positions = {
+                        'Vegetables': { x: 20 + Math.random() * 30, y: 20 + Math.random() * 30 },
+                        'Meat': { x: 60 + Math.random() * 30, y: 20 + Math.random() * 30 },
+                        'Rice & Grains': { x: 20 + Math.random() * 30, y: 60 + Math.random() * 30 },
+                        'Seafood': { x: 60 + Math.random() * 30, y: 60 + Math.random() * 30 },
+                        'Fruits': { x: 20 + Math.random() * 30, y: 40 + Math.random() * 30 },
+                        'Dry Goods': { x: 60 + Math.random() * 30, y: 40 + Math.random() * 30 }
+                    };
+                    stall.mapPosition = positions[stall.section] || { x: 50, y: 50 };
+                }
+                return stall;
+            });
+            
+            renderMap();
+            renderStallList();
+        }
+
+        // ===== RENDER MAP =====
+        function renderMap() {
+            const map = document.getElementById('marketMap');
+            
+            // Create map background (aisles/sections)
+            let mapHTML = `
+                <svg width="100%" height="100%" style="position: absolute; top: 0; left: 0;">
+                    <!-- Main Aisles -->
+                    <rect x="0" y="0" width="100%" height="100%" fill="#f8f9fa"/>
+                    
+                    <!-- Horizontal Aisle -->
+                    <rect x="0" y="45%" width="100%" height="10%" fill="#e9ecef" stroke="#ced4da" stroke-width="2"/>
+                    
+                    <!-- Vertical Aisle -->
+                    <rect x="45%" y="0" width="10%" height="100%" fill="#e9ecef" stroke="#ced4da" stroke-width="2"/>
+                    
+                    <!-- Section Labels -->
+                    <text x="10%" y="15%" fill="#495057" font-size="12" font-weight="bold">Vegetables</text>
+                    <text x="70%" y="15%" fill="#495057" font-size="12" font-weight="bold">Meat</text>
+                    <text x="10%" y="85%" fill="#495057" font-size="12" font-weight="bold">Rice & Grains</text>
+                    <text x="70%" y="85%" fill="#495057" font-size="12" font-weight="bold">Seafood</text>
+                </svg>
+            `;
+            
+            // Add stall markers
+            stalls.forEach(stall => {
+                if (currentFilter === 'all' || stall.section === currentFilter) {
+                    const sectionClass = stall.section.toLowerCase().replace(' & ', '-').replace(' ', '-');
+                    const statusClass = stall.status === 'active' ? '' : 'vacant';
+                    const isSelected = selectedStall?.id === stall.id;
+                    
+                    mapHTML += `
+                        <div class="stall-marker ${sectionClass} ${statusClass}" 
+                             style="top: ${stall.mapPosition.y}%; left: ${stall.mapPosition.x}%; transform: translate(-50%, -50%); ${isSelected ? 'transform: scale(1.2); z-index: 100;' : ''}"
+                             onclick="selectStall(${stall.id})"
+                             title="${stall.businessName}">
+                            ${stall.stallNumber}
+                        </div>
+                    `;
+                }
+            });
+            
+            map.innerHTML = mapHTML;
+        }
+
+        // ===== RENDER STALL LIST =====
+        function renderStallList() {
+            const container = document.getElementById('stallsContainer');
+            const filteredStalls = currentFilter === 'all' ? stalls : stalls.filter(s => s.section === currentFilter);
+            
+            if (filteredStalls.length === 0) {
+                container.innerHTML = `
+                    <div class="empty-state" style="padding: 2rem;">
+                        <p>No stalls found in this section.</p>
+                    </div>
+                `;
+                return;
+            }
+            
+            let html = '';
+            filteredStalls.forEach(stall => {
+                const isActive = stall.status === 'active';
+                html += `
+                    <div class="stall-item ${selectedStall?.id === stall.id ? 'active' : ''}" 
+                         onclick="selectStall(${stall.id})">
+                        <div>
+                            <strong style="font-size: 1.1rem;">${stall.stallNumber}</strong>
+                            <p style="color: var(--gray-600);">${stall.businessName}</p>
+                            <p style="font-size: 0.85rem; color: var(--gray-500);">${stall.section}</p>
+                        </div>
+                        <span class="stall-badge ${isActive ? 'badge-active' : 'badge-vacant'}">
+                            ${isActive ? 'Active' : 'Vacant'}
+                        </span>
+                    </div>
+                `;
+            });
+            
+            container.innerHTML = html;
+        }
+
+        // ===== SELECT STALL =====
+        function selectStall(stallId) {
+            const stall = stalls.find(s => s.id === stallId);
+            if (!stall) return;
+            
+            selectedStall = stall;
+            
+            // Update map
+            renderMap();
+            
+            // Update list
+            renderStallList();
+            
+            // Show details
+            showStallDetails(stall);
+        }
+
+        // ===== SHOW STALL DETAILS =====
+        function showStallDetails(stall) {
+            const detailsDiv = document.getElementById('stallDetails');
+            
+            // Get vendor info
+            const users = JSON.parse(localStorage.getItem('users')) || [];
+            const vendor = users.find(u => u.email === stall.vendorEmail);
+            
+            // Get products
+            const products = JSON.parse(localStorage.getItem('products')) || [];
+            const stallProducts = products.filter(p => p.stallId === stall.id);
+            
+            detailsDiv.innerHTML = `
+                <div style="display: flex; justify-content: space-between; align-items: start;">
+                    <div>
+                        <h2 style="color: var(--primary);">${stall.businessName}</h2>
+                        <p style="font-size: 1.1rem; margin: 0.5rem 0;">Stall ${stall.stallNumber} • ${stall.section}</p>
+                    </div>
+                    <span class="stall-badge ${stall.status === 'active' ? 'badge-active' : 'badge-vacant'}">
+                        ${stall.status === 'active' ? '✅ Open' : '⏳ Vacant'}
+                    </span>
+                </div>
+                
+                <hr style="margin: 1rem 0;">
+                
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 2rem;">
+                    <div>
+                        <h4>📍 Location Guide</h4>
+                        <div style="background: var(--gray-100); padding: 1rem; border-radius: var(--radius-md); margin-top: 0.5rem;">
+                            <p><strong>Section:</strong> ${stall.section}</p>
+                            <p><strong>Row:</strong> ${stall.stallNumber.charAt(0)}</p>
+                            <p><strong>Stall Number:</strong> ${stall.stallNumber}</p>
+                            <p><strong>Landmark:</strong> Near the ${getLandmark(stall.section)}</p>
+                        </div>
+                        
+                        <h4 style="margin-top: 1rem;">👤 Vendor Information</h4>
+                        <div style="background: var(--gray-100); padding: 1rem; border-radius: var(--radius-md); margin-top: 0.5rem;">
+                            <p><strong>Name:</strong> ${vendor?.name || stall.vendorName}</p>
+                            <p><strong>Contact:</strong> ${vendor?.email || stall.vendorEmail}</p>
+                            ${stall.phone ? `<p><strong>Phone:</strong> ${stall.phone}</p>` : ''}
+                        </div>
+                    </div>
+                    
+                    <div>
+                        <h4>📦 Current Products</h4>
+                        <div style="background: var(--gray-100); padding: 1rem; border-radius: var(--radius-md); margin-top: 0.5rem;">
+                            ${stallProducts.length > 0 ? 
+                                stallProducts.slice(0, 5).map(p => `
+                                    <div style="display: flex; justify-content: space-between; padding: 0.3rem 0; border-bottom: 1px solid var(--gray-200);">
+                                        <span>${p.name}</span>
+                                        <span style="color: var(--primary); font-weight: 600;">₱${p.price}/${p.unit}</span>
+                                    </div>
+                                `).join('') 
+                                : '<p style="color: var(--gray-500);">No products listed</p>'
+                            }
+                            ${stallProducts.length > 5 ? `<p style="margin-top: 0.5rem;">... and ${stallProducts.length - 5} more</p>` : ''}
+                        </div>
+                    </div>
+                </div>
+                
+                <hr style="margin: 1rem 0;">
+                
+                <div style="display: flex; gap: 1rem; justify-content: flex-end;">
+                    <button class="direction-btn" onclick="getDirections('${stall.stallNumber}')">
+                        🗺️ Get Directions
+                    </button>
+                    <button class="btn btn-outline" onclick="viewStallProducts(${stall.id})">
+                        View All Products
+                    </button>
+                </div>
+            `;
+            
+            detailsDiv.classList.add('active');
+        }
+
+        // ===== FILTER STALLS =====
+        function filterStalls(section) {
+            currentFilter = section;
+            selectedStall = null;
+            
+            // Update filter buttons
+            document.querySelectorAll('.filter-btn').forEach(btn => {
+                btn.classList.remove('active');
+            });
+            event.target.classList.add('active');
+            
+            // Hide details
+            document.getElementById('stallDetails').classList.remove('active');
+            
+            // Re-render
+            renderMap();
+            renderStallList();
+        }
+
+        // ===== SEARCH STALLS =====
+        function searchStalls() {
+            const query = document.getElementById('searchStall').value.toLowerCase();
+            
+            if (query.length < 2) {
+                filterStalls('all');
+                return;
+            }
+            
+            const filtered = stalls.filter(stall => 
+                stall.stallNumber.toLowerCase().includes(query) ||
+                stall.businessName.toLowerCase().includes(query) ||
+                stall.section.toLowerCase().includes(query) ||
+                stall.vendorName?.toLowerCase().includes(query)
+            );
+            
+            // Temporarily replace stalls with filtered results
+            const originalStalls = stalls;
+            stalls = filtered;
+            currentFilter = 'all';
+            
+            renderMap();
+            renderStallList();
+            
+            // Restore original stalls
+            stalls = originalStalls;
+        }
+
+        // ===== GET DIRECTIONS =====
+        function getDirections(stallNumber) {
+            alert(`📍 Directions to Stall ${stallNumber}:\n\n1. Enter through Main Gate\n2. Go to Section ${stallNumber.charAt(0)}\n3. Look for Stall ${stallNumber}\n\nMap marker is highlighted on the map!`);
+            
+            // Highlight on map
+            const markers = document.querySelectorAll('.stall-marker');
+            markers.forEach(m => {
+                if (m.textContent === stallNumber) {
+                    m.style.transform = 'translate(-50%, -50%) scale(1.5)';
+                    m.style.zIndex = '1000';
+                    m.style.boxShadow = '0 0 20px var(--primary)';
+                }
+            });
+        }
+
+        // ===== VIEW STALL PRODUCTS =====
+        function viewStallProducts(stallId) {
+            window.location.href = `index.html?stall=${stallId}`;
+        }
+
+        // ===== HELPER FUNCTION =====
+        function getLandmark(section) {
+            const landmarks = {
+                'Vegetables': 'vegetable washing area',
+                'Meat': 'meat inspection counter',
+                'Rice & Grains': 'main entrance',
+                'Seafood': 'fish cleaning station',
+                'Fruits': 'fruit stand area',
+                'Dry Goods': 'center aisle'
+            };
+            return landmarks[section] || 'main aisle';
+        }
+
+        // ===== ADD TO INDEX.HTML LINK =====
+        // Make sure to add this to your navigation in index.html:
+        // <a href="directory.html">📍 Stall Directory</a>
+
+        // Initialize
+        initDirectory();
+    </script>
+</body>
+</html>

@@ -1,0 +1,733 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Dashboard - PalengkeHub</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+    <div class="dashboard">
+        <!-- Sidebar -->
+        <aside class="sidebar">
+            <div class="sidebar-header">
+                <div style="display: flex; align-items: center; gap: 0.5rem; margin-bottom: 2rem;">
+                    <span style="font-size: 2rem;">⚙️</span>
+                    <h2 style="color: var(--primary);">Admin Panel</h2>
+                </div>
+                
+                <!-- Admin Info -->
+                <div class="user-info">
+                    <div class="user-avatar">
+                        <span>👨‍💼</span>
+                    </div>
+                    <div class="user-details">
+                        <h4 id="adminName">Admin</h4>
+                        <p>Market Administrator</p>
+                        <p style="font-size: 0.8rem; color: var(--primary);">Lipa City Public Market</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Navigation -->
+            <ul class="sidebar-nav">
+                <li>
+                    <a href="#" onclick="showSection('dashboard')" class="active" id="nav-dashboard">
+                        <span>📊</span> Dashboard
+                    </a>
+                </li>
+                <li>
+                    <a href="#" onclick="showSection('approvals')" id="nav-approvals">
+                        <span>✅</span> Pending Approvals
+                        <span id="pendingBadge" style="background: #ff8c42; color: white; padding: 0.2rem 0.6rem; border-radius: 50px; font-size: 0.75rem; margin-left: auto;">0</span>
+                    </a>
+                </li>
+                <li>
+                    <a href="#" onclick="showSection('stalls')" id="nav-stalls">
+                        <span>🏢</span> Stall Management
+                    </a>
+                </li>
+                <li>
+                    <a href="#" onclick="showSection('vendors')" id="nav-vendors">
+                        <span>👥</span> Vendors
+                    </a>
+                </li>
+                <li>
+                    <a href="#" onclick="showSection('products')" id="nav-products">
+                        <span>📦</span> Product Monitoring
+                    </a>
+                </li>
+                <li style="margin-top: 2rem;">
+                    <a href="index.html" style="color: var(--gray-500);">
+                        <span>🚪</span> Logout
+                    </a>
+                </li>
+            </ul>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main-content" id="mainContent">
+            <!-- Content will be loaded here by JavaScript -->
+            <div style="text-align: center; padding: 2rem;">Loading dashboard...</div>
+        </main>
+    </div>
+
+    <script>
+        // ===== DATA INITIALIZATION =====
+        function initializeData() {
+            // Create default admin if none exists
+            const users = JSON.parse(localStorage.getItem('users')) || [];
+            if (!users.some(u => u.role === 'admin')) {
+                users.push({
+                    id: 1,
+                    email: 'admin@palengkehub.com',
+                    password: 'admin123',
+                    role: 'admin',
+                    name: 'Market Administrator'
+                });
+                localStorage.setItem('users', JSON.stringify(users));
+            }
+            
+            // Initialize pending vendors if not exists
+            if (!localStorage.getItem('pending_vendors')) {
+                localStorage.setItem('pending_vendors', JSON.stringify([]));
+            }
+            
+            // Initialize stalls if not exists
+            if (!localStorage.getItem('stalls')) {
+                localStorage.setItem('stalls', JSON.stringify([]));
+            }
+            
+            // Initialize products if not exists
+            if (!localStorage.getItem('products')) {
+                localStorage.setItem('products', JSON.stringify([]));
+            }
+        }
+
+        // ===== UI NAVIGATION =====
+        function showSection(section) {
+            // Update active nav
+            document.querySelectorAll('.sidebar-nav a').forEach(a => a.classList.remove('active'));
+            document.getElementById(`nav-${section}`).classList.add('active');
+            
+            // Load section content
+            switch(section) {
+                case 'dashboard':
+                    loadDashboard();
+                    break;
+                case 'approvals':
+                    loadApprovals();
+                    break;
+                case 'stalls':
+                    loadStallManagement();
+                    break;
+                case 'vendors':
+                    loadVendors();
+                    break;
+                case 'products':
+                    loadProducts();
+                    break;
+                default:
+                    loadDashboard();
+            }
+        }
+
+        // ===== DASHBOARD SECTION =====
+        function loadDashboard() {
+            const pendingVendors = JSON.parse(localStorage.getItem('pending_vendors')) || [];
+            const stalls = JSON.parse(localStorage.getItem('stalls')) || [];
+            const users = JSON.parse(localStorage.getItem('users')) || [];
+            const vendors = users.filter(u => u.role === 'vendor');
+            const products = JSON.parse(localStorage.getItem('products')) || [];
+            
+            const html = `
+                <div>
+                    <!-- Header -->
+                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 2rem;">
+                        <div>
+                            <h2 style="color: var(--gray-800); margin-bottom: 0.5rem;">Dashboard Overview</h2>
+                            <p style="color: var(--gray-600);">Welcome back! Here's what's happening at Lipa City Public Market.</p>
+                        </div>
+                        <div style="display: flex; gap: 1rem;">
+                            <span style="background: var(--gray-100); padding: 0.5rem 1rem; border-radius: 50px; display: flex; align-items: center; gap: 0.5rem;">
+                                <span>📅</span> ${new Date().toLocaleDateString()}
+                            </span>
+                        </div>
+                    </div>
+
+                    <!-- Stats Grid -->
+                    <div class="stats-grid">
+                        <div class="stat-card">
+                            <div class="stat-header">
+                                <span class="stat-title">Total Stalls</span>
+                                <span style="font-size: 1.8rem;">🏢</span>
+                            </div>
+                            <div class="stat-value">${stalls.length}</div>
+                            <div style="display: flex; gap: 1rem; margin-top: 0.5rem; font-size: 0.9rem;">
+                                <span style="color: #28a745;">● Active: ${stalls.filter(s => s.status === 'active').length}</span>
+                            </div>
+                        </div>
+                        
+                        <div class="stat-card">
+                            <div class="stat-header">
+                                <span class="stat-title">Registered Vendors</span>
+                                <span style="font-size: 1.8rem;">👥</span>
+                            </div>
+                            <div class="stat-value">${vendors.length}</div>
+                        </div>
+                        
+                        <div class="stat-card">
+                            <div class="stat-header">
+                                <span class="stat-title">Total Products</span>
+                                <span style="font-size: 1.8rem;">📦</span>
+                            </div>
+                            <div class="stat-value">${products.length}</div>
+                        </div>
+                        
+                        <div class="stat-card" onclick="showSection('approvals')" style="cursor: pointer;">
+                            <div class="stat-header">
+                                <span class="stat-title">Pending Approvals</span>
+                                <span style="font-size: 1.8rem;">⏳</span>
+                            </div>
+                            <div class="stat-value" style="color: #ff8c42;">${pendingVendors.length}</div>
+                            ${pendingVendors.length > 0 ? 
+                                '<span style="color: #ff8c42;">🔔 Action needed</span>' : 
+                                '<span style="color: var(--gray-500);">All clear</span>'}
+                        </div>
+                    </div>
+
+                    ${pendingVendors.length > 0 ? `
+                        <!-- Quick Approvals Card -->
+                        <div style="background: #fff3e0; border-radius: var(--radius-lg); padding: 1.5rem; margin-top: 2rem; border: 2px solid #ff8c42;">
+                            <div style="display: flex; justify-content: space-between; align-items: center;">
+                                <div>
+                                    <h3 style="color: #ff8c42; margin-bottom: 0.5rem;">⚠️ Pending Approvals</h3>
+                                    <p>You have <strong>${pendingVendors.length}</strong> vendor(s) waiting for approval</p>
+                                </div>
+                                <button class="btn btn-primary" onclick="showSection('approvals')" style="background: #ff8c42;">
+                                    Review Now →
+                                </button>
+                            </div>
+                        </div>
+                    ` : ''}
+                </div>
+            `;
+            
+            document.getElementById('mainContent').innerHTML = html;
+            updatePendingBadge();
+        }
+
+        // ===== APPROVALS SECTION =====
+        function loadApprovals() {
+            const pendingVendors = JSON.parse(localStorage.getItem('pending_vendors')) || [];
+            
+            if (pendingVendors.length === 0) {
+                document.getElementById('mainContent').innerHTML = `
+                    <div style="text-align: center; padding: 3rem; background: white; border-radius: var(--radius-lg);">
+                        <span style="font-size: 4rem;">🎉</span>
+                        <h3 style="margin: 1rem 0;">No Pending Approvals</h3>
+                        <p style="color: var(--gray-600);">All vendor registrations have been processed.</p>
+                        <button class="btn btn-primary" onclick="showSection('dashboard')" style="margin-top: 1rem;">
+                            Back to Dashboard
+                        </button>
+                    </div>
+                `;
+                updatePendingBadge();
+                return;
+            }
+            
+            let approvalsHtml = `
+                <div>
+                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 2rem;">
+                        <h2>✅ Pending Approvals (${pendingVendors.length})</h2>
+                        <span style="background: #ff8c42; color: white; padding: 0.3rem 1rem; border-radius: 50px;">
+                            ${pendingVendors.length} pending
+                        </span>
+                    </div>
+                    
+                    <div style="display: grid; gap: 1rem;">
+            `;
+            
+            pendingVendors.forEach(vendor => {
+                approvalsHtml += `
+                    <div style="background: white; border-radius: var(--radius-lg); padding: 1.5rem; border: 2px solid #ff8c42;">
+                        <div style="display: flex; justify-content: space-between; align-items: start;">
+                            <div>
+                                <h3 style="color: var(--primary); margin-bottom: 0.5rem;">${vendor.businessName}</h3>
+                                <p style="color: var(--gray-600);">${vendor.fullName}</p>
+                            </div>
+                            <span style="background: #ff8c42; color: white; padding: 0.3rem 1rem; border-radius: 50px;">Pending</span>
+                        </div>
+                        
+                        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1rem; margin: 1rem 0; padding: 1rem 0; border-top: 1px solid var(--gray-200); border-bottom: 1px solid var(--gray-200);">
+                            <div><strong>Stall:</strong> ${vendor.stallNumber}</div>
+                            <div><strong>Section:</strong> ${vendor.section}</div>
+                            <div><strong>Email:</strong> ${vendor.email}</div>
+                            <div><strong>Phone:</strong> ${vendor.phone}</div>
+                            <div><strong>Registered:</strong> ${vendor.registeredDate}</div>
+                        </div>
+                        
+                        <div style="display: flex; gap: 1rem; justify-content: flex-end;">
+                            <button onclick="approveVendor(${vendor.id})" style="background: var(--primary); color: white; border: none; padding: 0.8rem 2rem; border-radius: var(--radius-md); cursor: pointer;">
+                                ✅ Approve Vendor
+                            </button>
+                            <button onclick="deletePendingVendor(${vendor.id})" style="background: #dc3545; color: white; border: none; padding: 0.8rem 2rem; border-radius: var(--radius-md); cursor: pointer;">
+                                ❌ Reject
+                            </button>
+                        </div>
+                    </div>
+                `;
+            });
+            
+            approvalsHtml += `
+                    </div>
+                </div>
+            `;
+            
+            document.getElementById('mainContent').innerHTML = approvalsHtml;
+            updatePendingBadge();
+        }
+
+        // ===== VENDORS SECTION (WITH DELETE) =====
+        function loadVendors() {
+            const users = JSON.parse(localStorage.getItem('users')) || [];
+            const vendors = users.filter(u => u.role === 'vendor');
+            const stalls = JSON.parse(localStorage.getItem('stalls')) || [];
+            const pendingVendors = JSON.parse(localStorage.getItem('pending_vendors')) || [];
+            
+            let html = `
+                <div>
+                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 2rem;">
+                        <h2>👥 Registered Vendors</h2>
+                        <div style="display: flex; gap: 1rem;">
+                            <span style="background: var(--primary-soft); padding: 0.5rem 1rem; border-radius: 50px;">
+                                Total: ${vendors.length} vendors
+                            </span>
+                            ${pendingVendors.length > 0 ? `
+                                <span style="background: #ff8c42; color: white; padding: 0.5rem 1rem; border-radius: 50px;">
+                                    ⏳ ${pendingVendors.length} pending
+                                </span>
+                            ` : ''}
+                        </div>
+                    </div>
+                    
+                    <div class="table-container">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Vendor Name</th>
+                                    <th>Email</th>
+                                    <th>Stall #</th>
+                                    <th>Business Name</th>
+                                    <th>Section</th>
+                                    <th>Status</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+            `;
+            
+            if (vendors.length === 0) {
+                html += `
+                    <tr>
+                        <td colspan="7" style="text-align: center; padding: 3rem;">
+                            <span style="font-size: 3rem; display: block; margin-bottom: 1rem;">👥</span>
+                            <h3 style="margin-bottom: 0.5rem;">No Vendors Yet</h3>
+                            <p style="color: var(--gray-500); margin-bottom: 1.5rem;">Vendors will appear here after they register and are approved.</p>
+                            <button onclick="showSection('approvals')" class="btn btn-primary">
+                                Check Pending Approvals
+                            </button>
+                        </td>
+                    </tr>
+                `;
+            } else {
+                vendors.forEach(vendor => {
+                    // Find the stall for this vendor
+                    const stall = stalls.find(s => s.vendorEmail === vendor.email) || {};
+                    
+                    html += `
+                        <tr>
+                            <td><strong>${vendor.name || vendor.email}</strong></td>
+                            <td>${vendor.email}</td>
+                            <td><strong style="color: var(--primary);">${stall.stallNumber || 'N/A'}</strong></td>
+                            <td>${stall.businessName || 'N/A'}</td>
+                            <td>${stall.section || 'N/A'}</td>
+                            <td>
+                                <span class="status-badge status-active">
+                                    ${vendor.status || 'Active'}
+                                </span>
+                            </td>
+                            <td>
+                                <button onclick="deleteVendor(${vendor.id})" 
+                                        style="background: #dc3545; color: white; border: none; padding: 0.4rem 1rem; border-radius: var(--radius-sm); cursor: pointer; font-size: 0.85rem; display: flex; align-items: center; gap: 0.3rem;">
+                                    🗑️ Delete
+                                </button>
+                            </td>
+                        </tr>
+                    `;
+                });
+            }
+            
+            html += `
+                            </tbody>
+                        </table>
+                    </div>
+            `;
+            
+            // Show pending vendors summary
+            if (pendingVendors.length > 0) {
+                html += `
+                    <div style="margin-top: 2rem;">
+                        <h3 style="color: #ff8c42; margin-bottom: 1rem;">⏳ Pending Approvals (${pendingVendors.length})</h3>
+                        <div style="display: grid; gap: 1rem;">
+                            ${pendingVendors.map(v => `
+                                <div style="display: flex; justify-content: space-between; align-items: center; background: white; padding: 1rem; border-radius: var(--radius-md); border-left: 4px solid #ff8c42;">
+                                    <div>
+                                        <strong>${v.businessName}</strong>
+                                        <p style="font-size: 0.9rem; color: var(--gray-600);">${v.fullName} • Stall ${v.stallNumber} • ${v.section}</p>
+                                        <p style="font-size: 0.8rem; color: var(--gray-500);">Registered: ${v.registeredDate}</p>
+                                    </div>
+                                    <div style="display: flex; gap: 0.5rem;">
+                                        <button onclick="approveVendor(${v.id})" class="btn btn-primary" style="padding: 0.4rem 1rem;">
+                                            ✅ Approve
+                                        </button>
+                                        <button onclick="deletePendingVendor(${v.id})" 
+                                                style="background: #dc3545; color: white; border: none; padding: 0.4rem 1rem; border-radius: var(--radius-sm); cursor: pointer;">
+                                            ❌ Reject
+                                        </button>
+                                    </div>
+                                </div>
+                            `).join('')}
+                        </div>
+                    </div>
+                `;
+            }
+            
+            html += `</div>`;
+            document.getElementById('mainContent').innerHTML = html;
+        }
+
+        // ===== STALL MANAGEMENT SECTION (WITH DELETE) =====
+        function loadStallManagement() {
+            const stalls = JSON.parse(localStorage.getItem('stalls')) || [];
+            
+            let html = `
+                <div>
+                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 2rem;">
+                        <h2>🏢 Stall Management</h2>
+                        <span style="background: var(--primary-soft); padding: 0.5rem 1rem; border-radius: 50px;">
+                            Total: ${stalls.length} stalls
+                        </span>
+                    </div>
+                    
+                    <div class="table-container">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Stall #</th>
+                                    <th>Section</th>
+                                    <th>Business Name</th>
+                                    <th>Vendor</th>
+                                    <th>Status</th>
+                                    <th>Approved Date</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+            `;
+            
+            if (stalls.length === 0) {
+                html += `
+                    <tr>
+                        <td colspan="7" style="text-align: center; padding: 3rem;">
+                            <span style="font-size: 2rem;">🏪</span>
+                            <p style="margin-top: 1rem;">No stalls registered yet</p>
+                            <p style="color: var(--gray-500);">Stalls will appear here after vendors are approved</p>
+                        </td>
+                    </tr>
+                `;
+            } else {
+                stalls.forEach(stall => {
+                    html += `
+                        <tr>
+                            <td><strong>${stall.stallNumber}</strong></td>
+                            <td>${stall.section}</td>
+                            <td>${stall.businessName}</td>
+                            <td>${stall.vendorName}</td>
+                            <td><span class="status-badge status-active">Active</span></td>
+                            <td>${stall.approvedDate || 'N/A'}</td>
+                            <td>
+                                <button onclick="deleteStall(${stall.id})" 
+                                        style="background: #dc3545; color: white; border: none; padding: 0.4rem 1rem; border-radius: var(--radius-sm); cursor: pointer; font-size: 0.85rem;">
+                                    🗑️ Delete
+                                </button>
+                            </td>
+                        </tr>
+                    `;
+                });
+            }
+            
+            html += `
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            `;
+            
+            document.getElementById('mainContent').innerHTML = html;
+        }
+
+        // ===== PRODUCTS SECTION =====
+        function loadProducts() {
+            const products = JSON.parse(localStorage.getItem('products')) || [];
+            const stalls = JSON.parse(localStorage.getItem('stalls')) || [];
+            
+            let html = `
+                <div>
+                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 2rem;">
+                        <h2>📦 Product Monitoring</h2>
+                        <span style="background: var(--primary-soft); padding: 0.5rem 1rem; border-radius: 50px;">
+                            Total: ${products.length} products
+                        </span>
+                    </div>
+                    
+                    <div class="table-container">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Product</th>
+                                    <th>Stall</th>
+                                    <th>Vendor</th>
+                                    <th>Price</th>
+                                    <th>Unit</th>
+                                    <th>Last Updated</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+            `;
+            
+            if (products.length === 0) {
+                html += `
+                    <tr>
+                        <td colspan="7" style="text-align: center; padding: 3rem;">
+                            <span style="font-size: 2rem;">📦</span>
+                            <p style="margin-top: 1rem;">No products listed yet</p>
+                        </td>
+                    </tr>
+                `;
+            } else {
+                products.forEach(product => {
+                    const stall = stalls.find(s => s.id === product.stallId) || {};
+                    
+                    html += `
+                        <tr>
+                            <td><strong>${product.name}</strong></td>
+                            <td>${stall.stallNumber || 'N/A'}</td>
+                            <td>${stall.businessName || 'N/A'}</td>
+                            <td><strong style="color: var(--primary);">₱${product.price}</strong></td>
+                            <td>${product.unit}</td>
+                            <td>${product.lastUpdated || 'Today'}</td>
+                            <td>
+                                <button onclick="deleteProduct(${product.id})" 
+                                        style="background: #dc3545; color: white; border: none; padding: 0.4rem 1rem; border-radius: var(--radius-sm); cursor: pointer;">
+                                    🗑️ Delete
+                                </button>
+                            </td>
+                        </tr>
+                    `;
+                });
+            }
+            
+            html += `
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            `;
+            
+            document.getElementById('mainContent').innerHTML = html;
+        }
+
+     
+        // ===== APPROVE VENDOR (FIXED VERSION) =====
+function approveVendor(vendorId) {
+    console.log('Approving vendor with ID:', vendorId);
+    
+    // Get pending vendors
+    const pendingVendors = JSON.parse(localStorage.getItem('pending_vendors')) || [];
+    console.log('Pending vendors:', pendingVendors);
+    
+    // Find the vendor
+    const vendor = pendingVendors.find(v => v.id === vendorId);
+    
+    if (!vendor) {
+        alert('❌ Vendor not found! Check console for details.');
+        console.log('Available pending vendors:', pendingVendors);
+        return;
+    }
+    
+    console.log('Found vendor:', vendor);
+    
+    // Add to users
+    const users = JSON.parse(localStorage.getItem('users')) || [];
+    const newUser = {
+        id: users.length + 1,
+        email: vendor.email,
+        password: vendor.password,
+        role: 'vendor',
+        name: vendor.fullName,
+        stallId: vendor.stallNumber,
+        status: 'active'
+    };
+    users.push(newUser);
+    localStorage.setItem('users', JSON.stringify(users));
+    console.log('✅ User created:', newUser);
+    
+    // Add to stalls
+    const stalls = JSON.parse(localStorage.getItem('stalls')) || [];
+    const newStall = {
+        id: stalls.length + 1,
+        stallNumber: vendor.stallNumber,
+        section: vendor.section,
+        businessName: vendor.businessName,
+        vendorName: vendor.fullName,
+        vendorEmail: vendor.email,
+        status: 'active',
+        approvedDate: new Date().toLocaleString()
+    };
+    stalls.push(newStall);
+    localStorage.setItem('stalls', JSON.stringify(stalls));
+    console.log('✅ Stall created:', newStall);
+    
+    // Remove from pending
+    const updatedPending = pendingVendors.filter(v => v.id !== vendorId);
+    localStorage.setItem('pending_vendors', JSON.stringify(updatedPending));
+    
+    alert(`✅ ${vendor.businessName} has been approved!`);
+    
+    // Refresh the current view
+    showSection('approvals');
+    updatePendingBadge();
+}
+        // ===== DELETE VENDOR =====
+        function deleteVendor(vendorId) {
+            if (!confirm('⚠️ Are you sure you want to delete this vendor? This action cannot be undone.')) {
+                return;
+            }
+            
+            const users = JSON.parse(localStorage.getItem('users')) || [];
+            const stalls = JSON.parse(localStorage.getItem('stalls')) || [];
+            const products = JSON.parse(localStorage.getItem('products')) || [];
+            
+            const vendor = users.find(u => u.id === vendorId);
+            if (!vendor) {
+                alert('Vendor not found');
+                return;
+            }
+            
+            const stall = stalls.find(s => s.vendorEmail === vendor.email);
+            
+            // Delete vendor's products
+            if (stall) {
+                const updatedProducts = products.filter(p => p.stallId !== stall.id);
+                localStorage.setItem('products', JSON.stringify(updatedProducts));
+            }
+            
+            // Delete the stall
+            const updatedStalls = stalls.filter(s => s.vendorEmail !== vendor.email);
+            localStorage.setItem('stalls', JSON.stringify(updatedStalls));
+            
+            // Delete the vendor
+            const updatedUsers = users.filter(u => u.id !== vendorId);
+            localStorage.setItem('users', JSON.stringify(updatedUsers));
+            
+            alert(`✅ Vendor "${vendor.name || vendor.email}" has been deleted!`);
+            showSection('vendors');
+        }
+
+        // ===== DELETE STALL =====
+        function deleteStall(stallId) {
+            if (!confirm('⚠️ Are you sure you want to delete this stall? All products will also be deleted.')) {
+                return;
+            }
+            
+            const stalls = JSON.parse(localStorage.getItem('stalls')) || [];
+            const products = JSON.parse(localStorage.getItem('products')) || [];
+            const users = JSON.parse(localStorage.getItem('users')) || [];
+            
+            const stall = stalls.find(s => s.id === stallId);
+            if (!stall) {
+                alert('Stall not found');
+                return;
+            }
+            
+            // Delete products
+            const updatedProducts = products.filter(p => p.stallId !== stallId);
+            localStorage.setItem('products', JSON.stringify(updatedProducts));
+            
+            // Remove stall from vendor
+            if (stall.vendorEmail) {
+                const updatedUsers = users.map(u => {
+                    if (u.email === stall.vendorEmail) {
+                        u.stallId = null;
+                    }
+                    return u;
+                });
+                localStorage.setItem('users', JSON.stringify(updatedUsers));
+            }
+            
+            // Delete stall
+            const updatedStalls = stalls.filter(s => s.id !== stallId);
+            localStorage.setItem('stalls', JSON.stringify(updatedStalls));
+            
+            alert(`✅ Stall "${stall.stallNumber}" has been deleted!`);
+            showSection('stalls');
+        }
+
+        // ===== DELETE PRODUCT =====
+        function deleteProduct(productId) {
+            if (!confirm('Delete this product?')) return;
+            
+            const products = JSON.parse(localStorage.getItem('products')) || [];
+            const updatedProducts = products.filter(p => p.id !== productId);
+            localStorage.setItem('products', JSON.stringify(updatedProducts));
+            
+            alert('✅ Product deleted!');
+            showSection('products');
+        }
+
+        // ===== DELETE PENDING VENDOR =====
+        function deletePendingVendor(vendorId) {
+            if (!confirm('Reject and delete this pending application?')) return;
+            
+            const pending = JSON.parse(localStorage.getItem('pending_vendors')) || [];
+            const updatedPending = pending.filter(v => v.id !== vendorId);
+            localStorage.setItem('pending_vendors', JSON.stringify(updatedPending));
+            
+            alert('✅ Pending application rejected');
+            showSection('approvals');
+            updatePendingBadge();
+        }
+
+        // ===== UPDATE PENDING BADGE =====
+        function updatePendingBadge() {
+            const pendingVendors = JSON.parse(localStorage.getItem('pending_vendors')) || [];
+            const badge = document.getElementById('pendingBadge');
+            if (badge) {
+                badge.textContent = pendingVendors.length;
+                badge.style.display = pendingVendors.length > 0 ? 'inline-block' : 'none';
+            }
+        }
+
+        // ===== INITIALIZE =====
+        function init() {
+            initializeData();
+            showSection('dashboard');
+        }
+
+        // Start everything
+        init();
+    </script>
+</body>
+</html>

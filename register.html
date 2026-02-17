@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Register Your Stall - PalengkeHub</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body class="auth-page">
+    <div class="auth-container">
+        <div class="auth-card">
+            <!-- Header -->
+            <div class="auth-header">
+                <div style="font-size: 3rem; margin-bottom: 1rem;">🏪</div>
+                <h2>Register Your Stall</h2>
+                <p style="color: var(--gray-600);">Become a PalengkeHub vendor partner</p>
+            </div>
+
+            <!-- Registration Form -->
+            <form id="registerForm" onsubmit="return registerVendor(event)">
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
+                    <div class="form-group">
+                        <label>First Name</label>
+                        <input type="text" id="firstName" placeholder="Juan" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Last Name</label>
+                        <input type="text" id="lastName" placeholder="Dela Cruz" required>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label>Email Address</label>
+                    <input type="email" id="email" placeholder="vendor@example.com" required>
+                </div>
+
+                <div class="form-group">
+                    <label>Phone Number</label>
+                    <input type="tel" id="phone" placeholder="0912 345 6789" required>
+                </div>
+
+                <!-- Stall Information -->
+                <div style="background: var(--gray-100); padding: 1.5rem; border-radius: var(--radius-md); margin: 1rem 0;">
+                    <h4 style="margin-bottom: 1rem;">🏢 Stall Information</h4>
+                    
+                    <div class="form-group">
+                        <label>Stall Number</label>
+                        <input type="text" id="stallNumber" placeholder="e.g., A-12" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Market Section</label>
+                        <select id="section" required>
+                            <option value="">Select section</option>
+                            <option value="Vegetables">🥬 Vegetables</option>
+                            <option value="Meat">🥩 Meat</option>
+                            <option value="Rice & Grains">🍚 Rice & Grains</option>
+                            <option value="Seafood">🐟 Seafood</option>
+                            <option value="Fruits">🍎 Fruits</option>
+                            <option value="Dry Goods">🧂 Dry Goods</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Business Name</label>
+                        <input type="text" id="businessName" placeholder="e.g., Juan's Fresh Produce" required>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label>Password</label>
+                    <input type="password" id="password" placeholder="Min. 6 characters" required>
+                </div>
+
+                <div class="form-group">
+                    <label>Confirm Password</label>
+                    <input type="password" id="confirmPassword" placeholder="Confirm password" required>
+                </div>
+
+                <button type="submit" class="btn btn-primary" style="width: 100%; padding: 1rem;">
+                    📝 Register Your Stall
+                </button>
+            </form>
+
+            <div class="auth-footer">
+                <p>Already have an account? <a href="login.html">Sign in</a></p>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function registerVendor(event) {
+            event.preventDefault();
+            
+            // Get form values
+            const firstName = document.getElementById('firstName').value;
+            const lastName = document.getElementById('lastName').value;
+            const email = document.getElementById('email').value;
+            const phone = document.getElementById('phone').value;
+            const stallNumber = document.getElementById('stallNumber').value;
+            const section = document.getElementById('section').value;
+            const businessName = document.getElementById('businessName').value;
+            const password = document.getElementById('password').value;
+            const confirmPassword = document.getElementById('confirmPassword').value;
+            
+            // Validation
+            if (!firstName || !lastName || !email || !phone || !stallNumber || !section || !businessName || !password) {
+                alert('Please fill in all fields');
+                return false;
+            }
+            
+            if (password.length < 6) {
+                alert('Password must be at least 6 characters');
+                return false;
+            }
+            
+            if (password !== confirmPassword) {
+                alert('Passwords do not match');
+                return false;
+            }
+            
+            // Get existing data
+            const pendingVendors = JSON.parse(localStorage.getItem('pending_vendors')) || [];
+            const users = JSON.parse(localStorage.getItem('users')) || [];
+            const stalls = JSON.parse(localStorage.getItem('stalls')) || [];
+            
+            // Check if email already exists
+            if (users.some(u => u.email === email)) {
+                alert('Email already registered');
+                return false;
+            }
+            
+            // Check if stall number already taken
+            if (stalls.some(s => s.stallNumber === stallNumber)) {
+                alert('Stall number already registered');
+                return false;
+            }
+            
+            if (pendingVendors.some(p => p.stallNumber === stallNumber)) {
+                alert('This stall number already has a pending application');
+                return false;
+            }
+            
+            // Create pending vendor
+            const newVendor = {
+                id: Date.now(),
+                firstName,
+                lastName,
+                fullName: `${firstName} ${lastName}`,
+                email,
+                phone,
+                stallNumber,
+                section,
+                businessName,
+                password,
+                registeredDate: new Date().toLocaleString(),
+                status: 'pending'
+            };
+            
+            // Save to pending
+            pendingVendors.push(newVendor);
+            localStorage.setItem('pending_vendors', JSON.stringify(pendingVendors));
+            
+            console.log('✅ Vendor registered:', newVendor);
+            console.log('Pending vendors:', pendingVendors.length);
+            
+            // Show success message
+            alert('✅ Registration successful! Please wait for admin approval.');
+            
+            // Redirect to login
+            window.location.href = 'login.html';
+            
+            return false;
+        }
+    </script>
+</body>
+</html>
