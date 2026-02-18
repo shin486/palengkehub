@@ -191,7 +191,43 @@
                 const section = stall.section;
                 sectionCounts[section] = (sectionCounts[section] || 0) + 1;
             });
-            
+            // ===== CLEAR FILTER =====
+function clearFilter() {
+    // Show all products
+    const products = JSON.parse(localStorage.getItem('products')) || [];
+    const stalls = JSON.parse(localStorage.getItem('stalls')) || [];
+    
+    // Reset active section
+    document.querySelectorAll('.section-card').forEach(card => {
+        card.style.background = 'white';
+        card.style.color = 'var(--gray-800)';
+    });
+    
+    // Reload all products
+    loadProducts(products, stalls);
+    
+    // Update URL
+    window.location.hash = '#all';
+}
+
+// Add clear button to section header
+function addClearFilterButton() {
+    const sectionHeader = document.querySelector('.section-header');
+    if (sectionHeader) {
+        const clearBtn = document.createElement('button');
+        clearBtn.className = 'btn btn-outline';
+        clearBtn.style.cssText = 'padding: 0.5rem 1rem; font-size: 0.9rem;';
+        clearBtn.innerHTML = '✖️ Clear Filter';
+        clearBtn.onclick = clearFilter;
+        sectionHeader.appendChild(clearBtn);
+    }
+}
+
+// Call this on page load
+document.addEventListener('DOMContentLoaded', () => {
+    loadMarketData();
+    addClearFilterButton();
+});
             // Generate section cards
             let html = '';
             allSections.forEach(section => {
