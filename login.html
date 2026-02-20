@@ -2,58 +2,410 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Sign In - PalengkeHub</title>
-    <link rel="stylesheet" href="css/style.css">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=yes">
+    <title>Sign In · PalengkeHub</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: linear-gradient(135deg, #0b1120 0%, #1a2234 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 1rem;
+            position: relative;
+        }
+
+        /* Subtle grid pattern */
+        body::before {
+            content: "";
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-image: 
+                linear-gradient(rgba(255, 255, 255, 0.02) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(255, 255, 255, 0.02) 1px, transparent 1px);
+            background-size: 50px 50px;
+            pointer-events: none;
+        }
+
+        .login-container {
+            width: 100%;
+            max-width: 420px;
+            position: relative;
+            z-index: 10;
+        }
+
+        /* Back to home link */
+        .back-link {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            color: #94a3b8;
+            text-decoration: none;
+            font-size: 0.9rem;
+            margin-bottom: 1.5rem;
+            transition: all 0.2s ease;
+            padding: 0.5rem 1rem;
+            background: rgba(255, 255, 255, 0.03);
+            border-radius: 50px;
+            border: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        .back-link:hover {
+            color: white;
+            background: rgba(255, 255, 255, 0.08);
+            gap: 0.8rem;
+        }
+
+        /* Main login card */
+        .login-card {
+            background: rgba(255, 255, 255, 0.98);
+            backdrop-filter: blur(10px);
+            border-radius: 32px;
+            padding: 2.5rem 2rem;
+            box-shadow: 
+                0 25px 50px -12px rgba(0, 0, 0, 0.5),
+                0 0 0 1px rgba(255, 255, 255, 0.1);
+            animation: cardAppear 0.5s ease-out;
+        }
+
+        @keyframes cardAppear {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* Logo/Brand section */
+        .brand {
+            text-align: center;
+            margin-bottom: 2rem;
+        }
+
+        .logo {
+            width: 64px;
+            height: 64px;
+            background: linear-gradient(135deg, #0a5c36 0%, #1e7b4b 100%);
+            border-radius: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 1rem;
+            box-shadow: 0 10px 20px -8px rgba(10, 92, 54, 0.4);
+        }
+
+        .logo span {
+            font-size: 2rem;
+            filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.2));
+        }
+
+        .brand h1 {
+            font-size: 1.8rem;
+            color: #1e293b;
+            margin-bottom: 0.25rem;
+            font-weight: 700;
+            letter-spacing: -0.02em;
+        }
+
+        .brand p {
+            color: #64748b;
+            font-size: 0.9rem;
+        }
+
+        /* Login form */
+        .form-group {
+            margin-bottom: 1.25rem;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 0.5rem;
+            color: #334155;
+            font-weight: 500;
+            font-size: 0.9rem;
+        }
+
+        .input-wrapper {
+            position: relative;
+        }
+
+        .input-icon {
+            position: absolute;
+            left: 1rem;
+            top: 50%;
+            transform: translateY(-50%);
+            font-size: 1.2rem;
+            color: #94a3b8;
+            pointer-events: none;
+            transition: color 0.2s ease;
+        }
+
+        .input-field {
+            width: 100%;
+            padding: 1rem 1rem 1rem 3rem;
+            border: 2px solid #e2e8f0;
+            border-radius: 16px;
+            font-size: 1rem;
+            transition: all 0.2s ease;
+            background: white;
+        }
+
+        .input-field:focus {
+            border-color: #0a5c36;
+            outline: none;
+            box-shadow: 0 0 0 4px rgba(10, 92, 54, 0.1);
+        }
+
+        .input-field:focus + .input-icon {
+            color: #0a5c36;
+        }
+
+        /* Form options */
+        .form-options {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin: 1.25rem 0 1.5rem;
+        }
+
+        .remember-checkbox {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            color: #64748b;
+            font-size: 0.9rem;
+            cursor: pointer;
+        }
+
+        .remember-checkbox input[type="checkbox"] {
+            width: 18px;
+            height: 18px;
+            cursor: pointer;
+            accent-color: #0a5c36;
+        }
+
+        .forgot-link {
+            color: #0a5c36;
+            text-decoration: none;
+            font-size: 0.9rem;
+            font-weight: 500;
+            transition: all 0.2s ease;
+        }
+
+        .forgot-link:hover {
+            color: #0c6b3f;
+            text-decoration: underline;
+        }
+
+        /* Login button */
+        .btn-login {
+            width: 100%;
+            padding: 1rem;
+            background: #0a5c36;
+            color: white;
+            border: none;
+            border-radius: 16px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            box-shadow: 0 8px 16px -8px rgba(10, 92, 54, 0.5);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+        }
+
+        .btn-login:hover {
+            background: #0c6b3f;
+            transform: translateY(-2px);
+            box-shadow: 0 12px 24px -8px rgba(10, 92, 54, 0.6);
+        }
+
+        .btn-login:active {
+            transform: translateY(0);
+        }
+
+        /* Register link */
+        .register-section {
+            text-align: center;
+            margin-top: 2rem;
+            padding-top: 1.5rem;
+            border-top: 1px solid #e2e8f0;
+        }
+
+        .register-section p {
+            color: #64748b;
+            font-size: 0.95rem;
+            margin-bottom: 0.75rem;
+        }
+
+        .register-link {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            color: #0a5c36;
+            text-decoration: none;
+            font-weight: 600;
+            font-size: 0.95rem;
+            padding: 0.5rem 1.5rem;
+            border-radius: 50px;
+            background: #f1f5f9;
+            transition: all 0.2s ease;
+        }
+
+        .register-link:hover {
+            background: #e2e8f0;
+            gap: 0.8rem;
+        }
+
+        .register-link span {
+            font-size: 1.2rem;
+        }
+
+        /* Demo credentials (small and unobtrusive) */
+        .demo-hint {
+            text-align: center;
+            margin-top: 1rem;
+            font-size: 0.75rem;
+            color: #94a3b8;
+        }
+
+        .demo-hint span {
+            display: inline-block;
+            background: #f1f5f9;
+            padding: 0.2rem 0.5rem;
+            border-radius: 4px;
+            margin: 0 0.2rem;
+            font-family: monospace;
+            color: #475569;
+        }
+
+        /* Responsive */
+        @media (max-width: 480px) {
+            .login-card {
+                padding: 2rem 1.5rem;
+            }
+
+            .logo {
+                width: 56px;
+                height: 56px;
+            }
+
+            .logo span {
+                font-size: 1.8rem;
+            }
+
+            .brand h1 {
+                font-size: 1.6rem;
+            }
+
+            .form-options {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 1rem;
+            }
+        }
+
+        @media (max-height: 700px) {
+            .login-card {
+                padding: 1.5rem;
+            }
+
+            .brand {
+                margin-bottom: 1.25rem;
+            }
+
+            .logo {
+                width: 48px;
+                height: 48px;
+                margin-bottom: 0.75rem;
+            }
+
+            .brand h1 {
+                font-size: 1.5rem;
+            }
+        }
+    </style>
 </head>
-<body class="auth-page">
-    <div class="auth-container">
-        <div class="auth-card">
-            <!-- Header -->
-            <div class="auth-header">
-                <div style="font-size: 3rem; margin-bottom: 1rem;">🔐</div>
-                <h2>Sign In</h2>
-                <p style="color: var(--gray-600);">For vendors and market administrators</p>
+<body>
+    <div class="login-container">
+        
+
+        <!-- Login Card -->
+        <div class="login-card">
+            <div class="brand">
+                <div class="logo">
+                    <span>🏪</span>
+                </div>
+                <h1>PalengkeHub</h1>
+                <p>Sign in to your account</p>
             </div>
 
-            <!-- Login Form -->
-            <form id="loginForm" onsubmit="return loginUser(event)">
+            <form onsubmit="return loginUser(event)">
                 <div class="form-group">
-                    <label>Email Address</label>
-                    <input type="email" id="email" placeholder="Enter your email" required>
+                    <label for="email">Email Address</label>
+                    <div class="input-wrapper">
+                        <span class="input-icon">📧</span>
+                        <input 
+                            type="email" 
+                            id="email" 
+                            class="input-field" 
+                            placeholder="Enter your email"
+                            required
+                        >
+                    </div>
                 </div>
 
                 <div class="form-group">
-                    <label>Password</label>
-                    <input type="password" id="password" placeholder="Enter your password" required>
+                    <label for="password">Password</label>
+                    <div class="input-wrapper">
+                        <span class="input-icon">🔒</span>
+                        <input 
+                            type="password" 
+                            id="password" 
+                            class="input-field" 
+                            placeholder="Enter your password"
+                            required
+                        >
+                    </div>
                 </div>
 
-                <button type="submit" class="btn btn-primary" style="width: 100%; padding: 1rem;">
-                    🔐 Sign In
+                <div class="form-options">
+                    <label class="remember-checkbox">
+                        <input type="checkbox"> 
+                        Remember me
+                    </label>
+                    <a href="#" class="forgot-link">Forgot password?</a>
+                </div>
+
+                <button type="submit" class="btn-login">
+                    <span>🔐</span> Sign In
                 </button>
             </form>
 
-            <!-- Demo Accounts -->
-            <div style="margin-top: 2rem; padding: 1rem; background: var(--gray-100); border-radius: var(--radius-md);">
-                <p style="font-weight: 600; margin-bottom: 0.5rem;">📋 Demo Accounts:</p>
-                <div style="display: grid; gap: 0.5rem; font-size: 0.9rem;">
-                    <div style="display: flex; justify-content: space-between; padding: 0.3rem; background: white; border-radius: var(--radius-sm);">
-                        <span>👑 Admin:</span>
-                        <span><strong>admin@palengkehub.com</strong> / admin123</span>
-                    </div>
-                    <div style="display: flex; justify-content: space-between; padding: 0.3rem; background: white; border-radius: var(--radius-sm);">
-                        <span>🏪 Vendor:</span>
-                        <span><strong>vendor@demo.com</strong> / demo123</span>
-                    </div>
-                </div>
+            <div class="register-section">
+                <p>Don't have an account?</p>
+                <a href="register.html" class="register-link">
+                    <span>✨</span> Create Account
+                    <span>→</span>
+                </a>
             </div>
 
-            <div class="auth-footer">
-                <p>New vendor? <a href="register.html">Register your stall</a></p>
-                <p><a href="index.html" style="color: var(--gray-500);">← Back to Home</a></p>
-            </div>
-        </div>
-    </div>
+           
 
     <script>
         function loginUser(event) {
@@ -62,49 +414,32 @@
             const email = document.getElementById('email').value;
             const password = document.getElementById('password').value;
             
-            console.log('🔐 Login attempt:', email);
-            
             // Get users from localStorage
             const users = JSON.parse(localStorage.getItem('users')) || [];
-            console.log('Users in database:', users);
             
-            // Find user with matching email and password
+            // Find user
             const user = users.find(u => u.email === email && u.password === password);
             
             if (user) {
-                console.log('✅ Login successful!');
-                console.log('User role:', user.role);
-                
-                // Save current user to session
+                // Save current user
                 localStorage.setItem('currentUser', JSON.stringify(user));
                 
-                // ✅ FIXED: Redirect based on role
+                // Redirect based on role
                 if (user.role === 'admin') {
-                    console.log('👉 Redirecting to admin dashboard...');
                     window.location.href = 'admin-dashboard.html';
                 } else if (user.role === 'vendor') {
-                    console.log('👉 Redirecting to vendor dashboard...');
                     window.location.href = 'vendor-dashboard.html';
                 } else {
-                    console.log('👉 Redirecting to home...');
                     window.location.href = 'index.html';
                 }
             } else {
-                // Check if email exists (wrong password)
+                // Check if email exists
                 const emailExists = users.some(u => u.email === email);
                 
                 if (emailExists) {
                     alert('❌ Wrong password. Please try again.');
                 } else {
-                    // Check if they're pending approval
-                    const pending = JSON.parse(localStorage.getItem('pending_vendors')) || [];
-                    const isPending = pending.some(p => p.email === email);
-                    
-                    if (isPending) {
-                        alert('⏳ Your account is pending admin approval. Please wait for confirmation.');
-                    } else {
-                        alert('❌ No account found. Please register first or use demo accounts.');
-                    }
+                    alert('❌ No account found. Please register first.');
                 }
             }
             
@@ -116,15 +451,14 @@
             const users = JSON.parse(localStorage.getItem('users')) || [];
             
             // Add demo admin if not exists
-            if (!users.some(u => u.email === 'admin@palengkehub.com')) {
+            if (!users.some(u => u.email === 'admin@demo.com')) {
                 users.push({
                     id: 1,
-                    email: 'admin@palengkehub.com',
+                    email: 'admin@demo.com',
                     password: 'admin123',
                     role: 'admin',
                     name: 'Admin User'
                 });
-                console.log('✅ Demo admin created');
             }
             
             // Add demo vendor if not exists
@@ -134,10 +468,8 @@
                     email: 'vendor@demo.com',
                     password: 'demo123',
                     role: 'vendor',
-                    name: 'Demo Vendor',
-                    stallId: 'A-12'
+                    name: 'Demo Vendor'
                 });
-                console.log('✅ Demo vendor created');
             }
             
             localStorage.setItem('users', JSON.stringify(users));

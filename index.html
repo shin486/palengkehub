@@ -48,8 +48,8 @@
             <a href="index.html">Home</a>
             <a href="directory.html">📍 Stall Directory</a>  <!-- Add this line -->
             <a href="#about">About</a>
-            <a href="login.html" class="btn-outline">Vendor/Admin Sign In</a>
-            <a href="register.html" class="btn-primary">Register Stall</a>
+            <a href="login.html" class="btn-outline">Sign In</a>
+            <a href="register.html" class="btn-primary">Register</a>
         </div>
     </nav>
 
@@ -121,7 +121,7 @@
             <h2 style="color: white; font-size: 2rem; margin-bottom: 1rem;">Are you a vendor?</h2>
             <p style="font-size: 1.2rem; margin-bottom: 2rem; opacity: 0.9;">List your products and reach more customers today!</p>
             <a href="register.html" class="btn" style="background: white; color: var(--primary); padding: 1rem 3rem; font-size: 1.2rem; text-decoration: none; border-radius: 50px; font-weight: 600;">
-                Register Your Stall Now →
+                Contact your Market Administrator and register your stall →
             </a>
         </div>
     </main>
@@ -154,6 +154,25 @@
     </footer>
 
     <script>
+        
+    // Check if user is already logged in
+    const currentUser = localStorage.getItem('currentUser');
+    
+    if (currentUser) {
+        // User is logged in - send to appropriate dashboard
+        const user = JSON.parse(currentUser);
+        if (user.role === 'admin') {
+            window.location.href = 'admin-dashboard.html';
+        } else if (user.role === 'vendor') {
+            window.location.href = 'vendor-dashboard.html';
+        } else {
+            window.location.href = 'login.html'; // Consumer homepage
+        }
+    } else {
+        // No user logged in - send to login page
+        window.location.href = 'login.html';
+    }
+
         // ===== LOAD REAL DATA FROM LOCALSTORAGE =====
         function loadMarketData() {
             // Get data from localStorage
